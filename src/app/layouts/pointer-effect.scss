@@ -1,0 +1,36 @@
+.pointer-effect__dot,
+.pointer-effect__ring {
+  position: fixed;
+  inset: 0 auto auto 0;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.pointer-effect__dot {
+  z-index: 101;
+  width: 4px;
+  height: 4px;
+  background: var(--theme-accent);
+}
+
+.pointer-effect__ring {
+  z-index: 100;
+  border: 1px solid var(--theme-accent);
+  will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root[data-cursor-effect='true'] [data-custom-pointer='true'] {
+    &,
+    & * {
+      cursor: none;
+    }
+
+    > .pointer-effect__dot,
+    > .pointer-effect__ring {
+      visibility: visible;
+    }
+  }
+}

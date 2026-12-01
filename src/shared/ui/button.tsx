@@ -7,6 +7,7 @@ const variants = {
 };
 
 const sizes = {
+  none: '',
   sm: 'px-2 py-1',
   md: 'px-3 py-2',
   lg: 'px-4 py-3',

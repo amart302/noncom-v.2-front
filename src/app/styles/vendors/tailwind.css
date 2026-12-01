@@ -1,1 +1,10 @@
 @import 'tailwindcss';
+
+@theme inline {
+  --color-border-subtle: var(--border-subtle);
+}
+
+@theme {
+  --font-sans: 'Golos Text', sans-serif;
+  --font-display: 'Unbounded', sans-serif;
+}

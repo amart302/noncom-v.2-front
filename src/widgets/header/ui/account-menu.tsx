@@ -1,0 +1,190 @@
+import './account-menu.scss';
+
+import { useEffect, useRef, useState } from 'react';
+
+import { removeTokenFromStorage } from '@/shared/lib';
+import { Button, Typography } from '@/shared/ui';
+
+import caretDownUrl from '../assets/caret-down.svg';
+import userUrl from '../assets/user.svg';
+
+const themes = [
+  { id: 'light', label: 'Светлый' },
+  { id: 'dark', label: 'Тёмный' },
+  { id: 'green', label: 'Зелёный' },
+] as const;
+
+type Theme = (typeof themes)[number]['id'];
+
+export function AccountMenu() {
+  const menuRef = useRef<HTMLDetailsElement>(null);
+  const [theme, setTheme] = useState<Theme>('light');
+  const [cursorEffect, setCursorEffect] = useState(true);
+  const [animation, setAnimation] = useState(true);
+
+  useEffect(() => {
+    function closeOnOutsideClick(event: MouseEvent) {
+      const menu = menuRef.current;
+      if (menu?.open && !event.composedPath().includes(menu)) {
+        menu.open = false;
+      }
+    }
+
+    document.addEventListener('click', closeOnOutsideClick, true);
+    return () =>
+      document.removeEventListener('click', closeOnOutsideClick, true);
+  }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.homeMotion = String(animation);
+
+    return () => {
+      delete root.dataset.homeMotion;
+    };
+  }, [animation]);
+
+  useEffect(() => {
+    if (!cursorEffect) return;
+
+    const root = document.documentElement;
+    root.dataset.cursorEffect = 'true';
+
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') setCursorEffect(false);
+    }
+
+    window.addEventListener('keydown', handleEscape);
+
+    return () => {
+      delete root.dataset.cursorEffect;
+      window.removeEventListener('keydown', handleEscape);
+    };
+  }, [cursorEffect]);
+
+  function changeTheme(nextTheme: Theme) {
+    document.documentElement.dataset.theme = nextTheme;
+    setTheme(nextTheme);
+  }
+
+  function signOut() {
+    removeTokenFromStorage();
+    if (menuRef.current) menuRef.current.open = false;
+  }
+
+  return (
+    <details className="account-menu" ref={menuRef}>
+      <summary className="account-menu__trigger">
+        <img className="account-menu__user-icon" src={userUrl} alt="" />
+        <Typography
+          component="span"
+          variant="inherit"
+          className="account-menu__label"
+        >
+          Демо · вымышленные данные
+        </Typography>
+        <img className="account-menu__caret" src={caretDownUrl} alt="" />
+      </summary>
+
+      <div className="account-menu__panel">
+        <Typography
+          component="h2"
+          variant="inherit"
+          className="account-menu__heading"
+          id="account-menu-theme"
+        >
+          Тема оформления
+        </Typography>
+        <div
+          className="account-menu__themes"
+          role="group"
+          aria-labelledby="account-menu-theme"
+        >
+          {themes.map(({ id, label }) => (
+            <Button
+              key={id}
+              className="account-menu__theme"
+              variant="ghost"
+              size="none"
+              aria-pressed={theme === id}
+              onClick={() => changeTheme(id)}
+            >
+              <span
+                className={`account-menu__swatch account-menu__swatch--${id}`}
+                aria-hidden="true"
+              />
+              <Typography
+                component="span"
+                variant="inherit"
+                className="account-menu__theme-label"
+              >
+                {label}
+              </Typography>
+            </Button>
+          ))}
+        </div>
+
+        <div className="account-menu__controls">
+          <Button
+            className="account-menu__control"
+            variant="ghost"
+            size="none"
+            aria-label="Эффект курсора"
+            aria-pressed={cursorEffect}
+            onClick={() => setCursorEffect(!cursorEffect)}
+          >
+            <span
+              className="account-menu__icon account-menu__icon--cursor"
+              aria-hidden="true"
+            />
+            <Typography
+              component="span"
+              variant="inherit"
+              className="account-menu__control-label"
+            >
+              {cursorEffect ? 'Обычный курсор' : 'Эффект курсора'}
+            </Typography>
+          </Button>
+          <Button
+            className="account-menu__control"
+            variant="ghost"
+            size="none"
+            aria-label="Анимация"
+            aria-pressed={animation}
+            onClick={() => setAnimation(!animation)}
+          >
+            <span
+              className="account-menu__icon account-menu__icon--animation"
+              aria-hidden="true"
+            />
+            <Typography
+              component="span"
+              variant="inherit"
+              className="account-menu__control-label"
+            >
+              {animation ? 'Анимация включена' : 'Анимация выключена'}
+            </Typography>
+          </Button>
+        </div>
+
+        <Button
+          className="account-menu__logout"
+          variant="ghost"
+          size="none"
+          onClick={signOut}
+        >
+          <Typography
+            component="span"
+            variant="inherit"
+            className="account-menu__logout-label"
+          >
+            Выйти из системы
+          </Typography>
+          <span className="account-menu__icon" aria-hidden="true">
+            →
+          </span>
+        </Button>
+      </div>
+    </details>
+  );
+}

@@ -1,0 +1,78 @@
+:root {
+  --theme-light-swatch: #f1f3ed;
+  --theme-dark-swatch: #111613;
+  --theme-green-swatch: #c4ed76;
+  --theme-accent: #00664b;
+  --theme-mesh: #77927b;
+  --theme-reveal-one: #126538;
+  --theme-reveal-two: #274f83;
+  --theme-reveal-three: #684092;
+  --page-background: var(--theme-light-swatch);
+  --menu-background: #fff;
+  --text-primary: #161c19;
+  --text-muted: #526156;
+  --border-subtle: #aab9a8;
+  --page-gutter: clamp(16px, 3vw, 44px);
+  background-color: var(--page-background);
+  color: var(--text-primary);
+  color-scheme: light;
+  font-family: var(--font-sans);
+  font-weight: 450;
+}
+
+:root[data-theme='dark'] {
+  --page-background: var(--theme-dark-swatch);
+  --menu-background: #222b25;
+  --theme-accent: #a4d5ad;
+  --theme-mesh: #526b59;
+  --theme-reveal-one: #c2eea7;
+  --theme-reveal-two: #91d8bb;
+  --theme-reveal-three: #a9cae6;
+  --text-primary: #eef3ec;
+  --text-muted: #b7c4b8;
+  --border-subtle: #637568;
+  --logo-filter: brightness(0) invert(1);
+  color-scheme: dark;
+}
+
+:root[data-theme='green'] {
+  --theme-mesh: #608a3c;
+  --theme-reveal-one: #184e2c;
+  --theme-reveal-two: #245a74;
+  --theme-reveal-three: #693278;
+  --page-background: var(--theme-green-swatch);
+  --menu-background: #f5fbdc;
+  --text-primary: #103e2d;
+  --text-muted: #394b23;
+  --border-subtle: #708d36;
+}
+
+@media (hover: hover) {
+  :root[data-cursor-effect='true'] .cursor-reveal:hover {
+    --cursor-reveal-gradient: radial-gradient(
+      circle 95px at var(--reveal-x, -95px) var(--reveal-y, -95px),
+      var(--theme-reveal-one) 0%,
+      var(--theme-reveal-two) 28%,
+      var(--theme-reveal-three) 46%,
+      transparent 74%
+    );
+  }
+
+  :root[data-cursor-effect='true']
+    .cursor-reveal:not(.cursor-reveal--image):hover {
+    background-color: var(--text-primary);
+    background-image: var(--cursor-reveal-gradient);
+    background-clip: text;
+    color: transparent;
+  }
+
+  .cursor-reveal__mask {
+    position: absolute;
+    inset: 0;
+    background-image: var(--cursor-reveal-gradient, none);
+    mask-position: center;
+    mask-repeat: no-repeat;
+    mask-size: contain;
+    pointer-events: none;
+  }
+}
