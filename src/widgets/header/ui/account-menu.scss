@@ -21,6 +21,7 @@
   &__caret {
     flex: none;
     width: 20px;
+    filter: var(--account-icon-filter, none);
   }
 
   &__caret {
@@ -37,6 +38,7 @@
     border: 1px solid var(--border-subtle);
     border-radius: 12px;
     background: var(--menu-background);
+    color: var(--text-primary);
     box-shadow: 0 12px 32px rgb(22 28 25 / 12%);
   }
 
@@ -86,14 +88,14 @@
       border-color: var(--theme-accent);
       box-shadow: inset 0 0 0 1px var(--theme-accent);
     }
+  }
 
-    &[aria-pressed='true']::after {
-      position: absolute;
-      top: 8px;
-      right: 6px;
-      font-size: 13px;
-      content: '✓';
-    }
+  &__theme-check {
+    position: absolute;
+    top: 8px;
+    right: 6px;
+    width: 13px;
+    filter: url(#icon-text);
   }
 
   &__swatch {
@@ -138,28 +140,19 @@
   }
 
   &__icon {
+    flex: none;
     width: 16px;
-    text-align: center;
+    filter: url(#icon-text);
   }
 
   &__icon--cursor {
-    flex: none;
     width: 17px;
     height: 17px;
-    background-color: currentColor;
-    mask: url('../assets/cursor-effect.svg') center / contain no-repeat;
   }
 
   &__icon--animation {
-    flex: none;
     width: 18px;
     height: 18px;
-    background-color: currentColor;
-    mask: url('../assets/animation-play.svg') center / contain no-repeat;
-  }
-
-  &__control[aria-pressed='true'] &__icon--animation {
-    mask-image: url('../assets/animation-pause.svg');
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -181,8 +174,7 @@
 }
 
 :root[data-theme='dark'] {
-  .account-menu__user-icon,
-  .account-menu__caret {
-    filter: invert(1);
+  .account-menu {
+    --account-icon-filter: invert(1);
   }
 }

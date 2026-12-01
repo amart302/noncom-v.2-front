@@ -29,18 +29,22 @@ export function Input({
     .filter(Boolean)
     .join(' ');
 
+  const input = (
+    <input
+      {...props}
+      id={inputId}
+      className={classes}
+      aria-invalid={error ? true : invalid}
+      aria-describedby={descriptionIds || undefined}
+    />
+  );
+
+  if (props.hidden === true && !label && !error) return input;
+
   return (
     <div className="flex flex-col gap-1">
       {label && <label htmlFor={inputId}>{label}</label>}
-
-      <input
-        {...props}
-        id={inputId}
-        className={classes}
-        aria-invalid={error ? true : invalid}
-        aria-describedby={descriptionIds || undefined}
-      />
-
+      {input}
       {error && (
         <p id={errorId} className="text-sm text-red-600">
           {error}

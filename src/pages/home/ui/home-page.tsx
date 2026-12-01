@@ -5,42 +5,24 @@ import { Link } from 'react-router';
 import { updateCursorReveal } from '@/shared/lib';
 import { Typography } from '@/shared/ui';
 
+import arrowUrl from '../assets/arrow-up-right.svg';
 import { HomeBackground } from './home-background';
 
 const sections = [
-  { to: '/people', title: 'Люди', description: 'Подопечные, семьи и связи' },
+  { to: '/#people', title: 'Люди', description: 'Подопечные, семьи и связи' },
   {
-    to: '/requests',
+    to: '/#requests',
     title: 'Обращения',
     description: 'От заявки до результата',
   },
-  { to: '/tools', title: 'Инструменты', description: 'Всё для работы фонда' },
+  { to: '/#tools', title: 'Инструменты', description: 'Всё для работы фонда' },
 ];
-
-function Arrow({ className }: { className: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path className="home-page__arrow-path" d="M4 20 20 4M7 4h13v13" />
-    </svg>
-  );
-}
 
 export function HomePage() {
   return (
-    <main className="home-page">
+    <main className="home-page route-enter">
       <HomeBackground />
-      <h1 className="home-page__heading sr-only">
-        Безликие — общая база фондов
-      </h1>
+      <h1 className="home-page__heading sr-only">Общая база фондов</h1>
 
       <div className="home-page__intro">
         <Typography
@@ -51,9 +33,9 @@ export function HomePage() {
           В центре помощи —<br className="home-page__intro-break" />
           человек.
         </Typography>
-        <Link to="/my-day" className="home-page__day-link">
+        <Link to="/#my-day" className="home-page__day-link">
           Перейти в мой день
-          <Arrow className="home-page__small-arrow" />
+          <img className="home-page__small-arrow" src={arrowUrl} alt="" />
         </Link>
       </div>
 
@@ -86,7 +68,7 @@ export function HomePage() {
                 ))}
               </span>
             </Typography>
-            <Arrow className="home-page__section-arrow" />
+            <img className="home-page__section-arrow" src={arrowUrl} alt="" />
             <Typography
               component="span"
               variant="caption"
@@ -104,10 +86,11 @@ export function HomePage() {
           <span className="home-page__footer-separator" aria-hidden="true">
             /
           </span>{' '}
-          Демо · вымышленные данные
+          Вымышленные данные
         </span>
-        <Link to="/contacts" className="home-page__contacts-link">
-          Контакты <Arrow className="home-page__small-arrow" />
+        <Link to="/#contacts" className="home-page__contacts-link">
+          Контакты{' '}
+          <img className="home-page__small-arrow" src={arrowUrl} alt="" />
         </Link>
         <span className="home-page__cursor-hint">Esc — обычный курсор</span>
       </footer>

@@ -1,26 +1,27 @@
-import { Link } from 'react-router';
+import './header.scss';
+
+import { Link, useMatch } from 'react-router';
 
 import { updateCursorReveal } from '@/shared/lib';
-import { Typography } from '@/shared/ui';
+import { Input, Typography } from '@/shared/ui';
 
 import logoUrl from '../assets/noncom-logo.svg';
+import searchUrl from '../assets/search.svg';
 import { AccountMenu } from './account-menu';
 
 export function Header() {
+  const isHome = Boolean(useMatch('/'));
+
   return (
-    <header className="flex items-center justify-between border-b border-border-subtle px-11 py-5">
-      <Link to="/" className="flex shrink-0 items-center gap-3">
+    <header className={isHome ? 'header' : 'header header--inner'}>
+      <Link to="/" className="header__brand">
         <span
-          className="cursor-reveal cursor-reveal--image relative size-8"
+          className="header__logo cursor-reveal cursor-reveal--image"
           onPointerMove={updateCursorReveal}
         >
-          <img
-            src={logoUrl}
-            alt="noncom-logo"
-            className="size-full object-contain filter-[var(--logo-filter,grayscale(1))]"
-          />
+          <img src={logoUrl} alt="noncom-logo" className="header__logo-image" />
           <span
-            className="cursor-reveal__mask"
+            className="header__logo-mask cursor-reveal__mask"
             style={{ maskImage: `url("${logoUrl}")` }}
             aria-hidden="true"
           />
@@ -28,12 +29,24 @@ export function Header() {
         <Typography
           component="span"
           variant="inherit"
-          className="cursor-reveal font-display text-xl font-semibold"
+          className="header__brand-name cursor-reveal"
           onPointerMove={updateCursorReveal}
         >
           Noncom
         </Typography>
       </Link>
+
+      {!isHome && (
+        <div className="header__search" role="search">
+          <img className="header__search-icon" src={searchUrl} alt="" />
+          <Input
+            className="header__search-input"
+            type="search"
+            aria-label="Поиск по базе"
+            placeholder="ФИО, телефон, дата рождения или родственник"
+          />
+        </div>
+      )}
 
       <AccountMenu />
     </header>

@@ -1,0 +1,10 @@
+.workspace-layout {
+  display: flex;
+  flex: 1;
+}
+
+.workspace-layout__content {
+  flex: 1;
+  min-width: 0;
+  padding: 32px var(--workspace-content-inset);
+}

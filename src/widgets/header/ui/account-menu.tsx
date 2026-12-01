@@ -5,7 +5,12 @@ import { useEffect, useRef, useState } from 'react';
 import { removeTokenFromStorage } from '@/shared/lib';
 import { Button, Typography } from '@/shared/ui';
 
+import animationPauseUrl from '../assets/animation-pause.svg';
+import animationPlayUrl from '../assets/animation-play.svg';
 import caretDownUrl from '../assets/caret-down.svg';
+import checkUrl from '../assets/check.svg';
+import cursorEffectUrl from '../assets/cursor-effect.svg';
+import logoutUrl from '../assets/logout.svg';
 import userUrl from '../assets/user.svg';
 
 const themes = [
@@ -81,7 +86,7 @@ export function AccountMenu() {
           variant="inherit"
           className="account-menu__label"
         >
-          Демо · вымышленные данные
+          Вымышленные данные
         </Typography>
         <img className="account-menu__caret" src={caretDownUrl} alt="" />
       </summary>
@@ -109,6 +114,13 @@ export function AccountMenu() {
               aria-pressed={theme === id}
               onClick={() => changeTheme(id)}
             >
+              {theme === id && (
+                <img
+                  className="account-menu__theme-check"
+                  src={checkUrl}
+                  alt=""
+                />
+              )}
               <span
                 className={`account-menu__swatch account-menu__swatch--${id}`}
                 aria-hidden="true"
@@ -133,9 +145,10 @@ export function AccountMenu() {
             aria-pressed={cursorEffect}
             onClick={() => setCursorEffect(!cursorEffect)}
           >
-            <span
+            <img
               className="account-menu__icon account-menu__icon--cursor"
-              aria-hidden="true"
+              src={cursorEffectUrl}
+              alt=""
             />
             <Typography
               component="span"
@@ -153,9 +166,10 @@ export function AccountMenu() {
             aria-pressed={animation}
             onClick={() => setAnimation(!animation)}
           >
-            <span
+            <img
               className="account-menu__icon account-menu__icon--animation"
-              aria-hidden="true"
+              src={animation ? animationPauseUrl : animationPlayUrl}
+              alt=""
             />
             <Typography
               component="span"
@@ -180,9 +194,7 @@ export function AccountMenu() {
           >
             Выйти из системы
           </Typography>
-          <span className="account-menu__icon" aria-hidden="true">
-            →
-          </span>
+          <img className="account-menu__icon" src={logoutUrl} alt="" />
         </Button>
       </div>
     </details>
