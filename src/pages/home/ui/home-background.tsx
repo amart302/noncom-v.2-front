@@ -50,10 +50,13 @@ function createDisplacementField() {
 
 export function HomeBackground() {
   const filterId = `home-weave-${useId()}`;
+  const gradientId = `${filterId}-color`;
   const svgRef = useRef<SVGSVGElement>(null);
   const fieldRef = useRef<SVGFEImageElement>(null);
   const displacementRef = useRef<SVGFEDisplacementMapElement>(null);
   const linesRef = useRef<SVGGElement>(null);
+  const gradientRef = useRef<SVGRadialGradientElement>(null);
+  const highlightRef = useRef<SVGGElement>(null);
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -61,12 +64,22 @@ export function HomeBackground() {
     const field = fieldRef.current;
     const displacement = displacementRef.current;
     const lines = linesRef.current;
+    const gradient = gradientRef.current;
+    const highlight = highlightRef.current;
 
-    if (!svg || !page || !field || !displacement || !lines) return;
+    if (
+      !svg ||
+      !page ||
+      !field ||
+      !displacement ||
+      !lines ||
+      !gradient ||
+      !highlight
+    )
+      return;
 
     const image = createDisplacementField();
-    if (!image) return;
-    field.setAttribute('href', image);
+    if (image) field.setAttribute('href', image);
 
     const root = document.documentElement;
     const mouseHover = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -86,6 +99,7 @@ export function HomeBackground() {
       scale = 0;
       hovering = false;
       lines.removeAttribute('filter');
+      highlight.setAttribute('opacity', '0');
     };
 
     const animate = (time: number) => {
@@ -105,8 +119,14 @@ export function HomeBackground() {
       field.setAttribute('x', (position.x - fieldRadius).toFixed(2));
       field.setAttribute('y', (position.y - fieldRadius).toFixed(2));
       displacement.setAttribute('scale', scale.toFixed(3));
+      gradient.setAttribute('cx', position.x.toFixed(2));
+      gradient.setAttribute('cy', position.y.toFixed(2));
+      highlight.setAttribute(
+        'opacity',
+        ((scale / hoverScale) * 0.25).toFixed(3),
+      );
 
-      if (scale > 0.05) {
+      if (image && scale > 0.05) {
         lines.setAttribute('filter', `url(#${filterId})`);
       } else {
         lines.removeAttribute('filter');
@@ -119,6 +139,7 @@ export function HomeBackground() {
         frame = window.requestAnimationFrame(animate);
       } else {
         previousTime = 0;
+        if (!hovering) highlight.setAttribute('opacity', '0');
       }
     };
 
@@ -183,6 +204,15 @@ export function HomeBackground() {
     };
   }, [filterId]);
 
+  const paths = weaveLines.map(({ path, style }) => (
+    <path
+      key={path}
+      className="home-page__background-line"
+      d={path}
+      style={style}
+    />
+  ));
+
   return (
     <svg
       ref={svgRef}
@@ -193,6 +223,20 @@ export function HomeBackground() {
       aria-hidden="true"
     >
       <defs className="home-page__background-definitions">
+        <radialGradient
+          className="home-page__background-gradient"
+          id={gradientId}
+          ref={gradientRef}
+          gradientUnits="userSpaceOnUse"
+          r="220"
+        >
+          <stop className="home-page__background-glow" offset="0" />
+          <stop
+            className="home-page__background-glow"
+            offset="1"
+            stopOpacity="0"
+          />
+        </radialGradient>
         <filter
           className="home-page__background-filter"
           id={filterId}
@@ -234,14 +278,15 @@ export function HomeBackground() {
         </filter>
       </defs>
       <g className="home-page__background-lines" ref={linesRef}>
-        {weaveLines.map(({ path, style }) => (
-          <path
-            key={path}
-            className="home-page__background-line"
-            d={path}
-            style={style}
-          />
-        ))}
+        <g className="home-page__background-base">{paths}</g>
+        <g
+          className="home-page__background-highlight"
+          ref={highlightRef}
+          stroke={`url(#${gradientId})`}
+          opacity="0"
+        >
+          {paths}
+        </g>
       </g>
     </svg>
   );

@@ -22,9 +22,20 @@
   width: calc(100% + 100px);
   height: calc(100% + 270px);
   pointer-events: none;
-  stroke: var(--theme-mesh);
   stroke-width: 0.65;
+}
+
+.home-page__background-glow {
+  stop-color: var(--theme-mesh-highlight);
+}
+
+.home-page__background-base {
+  stroke: var(--theme-mesh);
   opacity: 0.2475;
+}
+
+.home-page__background-highlight {
+  stroke-width: 1;
 }
 
 .home-page__background-line {

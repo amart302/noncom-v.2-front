@@ -4,6 +4,7 @@
   --theme-green-swatch: #c4ed76;
   --theme-accent: #00664b;
   --theme-mesh: #77927b;
+  --theme-mesh-highlight: #477e56;
   --theme-reveal-one: #126538;
   --theme-reveal-two: #274f83;
   --theme-reveal-three: #684092;
@@ -25,6 +26,7 @@
   --menu-background: #222b25;
   --theme-accent: #a4d5ad;
   --theme-mesh: #526b59;
+  --theme-mesh-highlight: #6acb8a;
   --theme-reveal-one: #c2eea7;
   --theme-reveal-two: #91d8bb;
   --theme-reveal-three: #a9cae6;
@@ -37,6 +39,7 @@
 
 :root[data-theme='green'] {
   --theme-mesh: #608a3c;
+  --theme-mesh-highlight: #356f35;
   --theme-reveal-one: #184e2c;
   --theme-reveal-two: #245a74;
   --theme-reveal-three: #693278;
