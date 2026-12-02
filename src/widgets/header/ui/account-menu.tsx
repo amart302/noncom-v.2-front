@@ -22,9 +22,18 @@ type Theme = (typeof themes)[number]['id'];
 
 export function AccountMenu() {
   const menuRef = useRef<HTMLDetailsElement>(null);
-  const [theme, setTheme] = useState<Theme>('light');
-  const [cursorEffect, setCursorEffect] = useState(true);
-  const [animation, setAnimation] = useState(true);
+  const [theme, setTheme] = useState<Theme>(() => {
+    const saved = localStorage.getItem('noncom.theme');
+    return themes.find(({ id }) => id === saved)?.id ?? 'light';
+  });
+
+  const [cursorEffect, setCursorEffect] = useState(
+    () => localStorage.getItem('noncom.cursor-effect') !== 'false',
+  );
+
+  const [animation, setAnimation] = useState(
+    () => localStorage.getItem('noncom.animation') !== 'false',
+  );
 
   useEffect(() => {
     function closeOnOutsideClick(event: MouseEvent) {
@@ -38,6 +47,10 @@ export function AccountMenu() {
     return () =>
       document.removeEventListener('click', closeOnOutsideClick, true);
   }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -66,9 +79,23 @@ export function AccountMenu() {
     };
   }, [cursorEffect]);
 
+  function saveUiPreference(key: string, value: Theme | boolean) {
+    localStorage.setItem(key, String(value));
+  }
+
   function changeTheme(nextTheme: Theme) {
-    document.documentElement.dataset.theme = nextTheme;
     setTheme(nextTheme);
+    saveUiPreference('noncom.theme', nextTheme);
+  }
+
+  function changeCursorEffect(enabled: boolean) {
+    setCursorEffect(enabled);
+    saveUiPreference('noncom.cursor-effect', enabled);
+  }
+
+  function changeAnimation(enabled: boolean) {
+    setAnimation(enabled);
+    saveUiPreference('noncom.animation', enabled);
   }
 
   function signOut() {
@@ -150,7 +177,7 @@ export function AccountMenu() {
             size="none"
             aria-label="Эффект курсора"
             aria-pressed={cursorEffect}
-            onClick={() => setCursorEffect(!cursorEffect)}
+            onClick={() => changeCursorEffect(!cursorEffect)}
           >
             <img
               className={`${styles['account-menu__icon']} ${styles['account-menu__icon--cursor']}`}
@@ -171,7 +198,7 @@ export function AccountMenu() {
             size="none"
             aria-label="Анимация"
             aria-pressed={animation}
-            onClick={() => setAnimation(!animation)}
+            onClick={() => changeAnimation(!animation)}
           >
             <img
               className={`${styles['account-menu__icon']} ${styles['account-menu__icon--animation']}`}
