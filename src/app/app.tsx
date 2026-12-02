@@ -4,7 +4,8 @@ import { HomePage } from '@/pages/home';
 import { NewPersonPage, PeoplePage, PeopleWorkspace } from '@/pages/people';
 import { Typography } from '@/shared/ui';
 
-import { AppLayout, WorkspaceLayout } from './layouts';
+import { AppLayout } from './layouts/app-layout';
+import { WorkspaceLayout } from './layouts/workspace-layout';
 
 export default function App() {
   const location = useLocation();

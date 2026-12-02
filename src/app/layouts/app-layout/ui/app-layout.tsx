@@ -1,9 +1,8 @@
 import { Outlet } from 'react-router';
 
+import { IconFilters } from '@/app/layouts/icon-filters';
+import { PointerEffect } from '@/app/layouts/pointer-effect';
 import { Header } from '@/widgets/header';
-
-import { IconFilters } from './icon-filters';
-import { PointerEffect } from './pointer-effect';
 
 export function AppLayout() {
   return (
