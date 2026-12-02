@@ -1,5 +1,7 @@
 import { type CSSProperties, useEffect, useId, useRef } from 'react';
 
+import styles from './home-page.module.scss';
+
 function weavePath(index: number, phase = 0) {
   return [
     `M ${-380 + index * 21} -120`,
@@ -168,7 +170,7 @@ export function HomeBackground() {
 
     const observer = new IntersectionObserver(([entry]) => {
       svg.classList.toggle(
-        'home-page__background--paused',
+        styles['home-page__background--paused'],
         !entry.isIntersecting,
       );
       if (!entry.isIntersecting) reset();
@@ -207,7 +209,7 @@ export function HomeBackground() {
   const paths = weaveLines.map(({ path, style }) => (
     <path
       key={path}
-      className="home-page__background-line"
+      className={styles['home-page__background-line']}
       d={path}
       style={style}
     />
@@ -216,29 +218,29 @@ export function HomeBackground() {
   return (
     <svg
       ref={svgRef}
-      className="home-page__background"
+      className={styles['home-page__background']}
       viewBox="0 0 1440 1000"
       preserveAspectRatio="xMidYMid slice"
       fill="none"
       aria-hidden="true"
     >
-      <defs className="home-page__background-definitions">
+      <defs className={styles['home-page__background-definitions']}>
         <radialGradient
-          className="home-page__background-gradient"
+          className={styles['home-page__background-gradient']}
           id={gradientId}
           ref={gradientRef}
           gradientUnits="userSpaceOnUse"
           r="220"
         >
-          <stop className="home-page__background-glow" offset="0" />
+          <stop className={styles['home-page__background-glow']} offset="0" />
           <stop
-            className="home-page__background-glow"
+            className={styles['home-page__background-glow']}
             offset="1"
             stopOpacity="0"
           />
         </radialGradient>
         <filter
-          className="home-page__background-filter"
+          className={styles['home-page__background-filter']}
           id={filterId}
           x="-80"
           y="-80"
@@ -248,26 +250,26 @@ export function HomeBackground() {
           colorInterpolationFilters="sRGB"
         >
           <feFlood
-            className="home-page__background-neutral"
+            className={styles['home-page__background-neutral']}
             floodColor="rgb(50%, 50%, 50%)"
             result="neutral"
           />
           <feImage
-            className="home-page__background-field"
+            className={styles['home-page__background-field']}
             ref={fieldRef}
             width={fieldRadius * 2}
             height={fieldRadius * 2}
             result="pull"
           />
           <feComposite
-            className="home-page__background-composite"
+            className={styles['home-page__background-composite']}
             in="pull"
             in2="neutral"
             operator="over"
             result="field"
           />
           <feDisplacementMap
-            className="home-page__background-displacement"
+            className={styles['home-page__background-displacement']}
             ref={displacementRef}
             in="SourceGraphic"
             in2="field"
@@ -277,10 +279,10 @@ export function HomeBackground() {
           />
         </filter>
       </defs>
-      <g className="home-page__background-lines" ref={linesRef}>
-        <g className="home-page__background-base">{paths}</g>
+      <g className={styles['home-page__background-lines']} ref={linesRef}>
+        <g className={styles['home-page__background-base']}>{paths}</g>
         <g
-          className="home-page__background-highlight"
+          className={styles['home-page__background-highlight']}
           ref={highlightRef}
           stroke={`url(#${gradientId})`}
           opacity="0"

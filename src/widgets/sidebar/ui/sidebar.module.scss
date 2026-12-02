@@ -62,6 +62,10 @@
     font-weight: 700;
   }
 
+  &__link-label {
+    min-width: 0;
+  }
+
   &__link[aria-current='page'] &__link-icon {
     filter: url(#icon-sidebar-active);
   }

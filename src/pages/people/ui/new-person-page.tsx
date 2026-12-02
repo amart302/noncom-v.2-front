@@ -1,5 +1,3 @@
-import './new-person-page.scss';
-
 import {
   type ChangeEvent,
   type SubmitEvent,
@@ -14,9 +12,9 @@ import { Button, Input, Typography } from '@/shared/ui';
 import arrowUrl from '../assets/arrow.svg';
 import checkUrl from '../assets/check.svg';
 import chevronUrl from '../assets/chevron.svg';
-import infoUrl from '../assets/info.svg';
 import personUrl from '../assets/person.svg';
 import uploadUrl from '../assets/upload.svg';
+import styles from './new-person-page.module.scss';
 import type { PeopleWorkspaceContext } from './people-workspace';
 import { demoFund, getDocument, type PersonDraft, steps } from './person-draft';
 
@@ -134,19 +132,22 @@ export function NewPersonPage() {
         key={key}
         className={
           wide
-            ? 'person-editor__field person-editor__field--wide'
-            : 'person-editor__field'
+            ? `${styles['person-editor__field']} ${styles['person-editor__field--wide']}`
+            : styles['person-editor__field']
         }
       >
         <Typography
           component="label"
           variant="inherit"
-          className="person-editor__label"
+          className={styles['person-editor__label']}
           htmlFor={`person-${key}`}
         >
           {label}
           {required && (
-            <span className="person-editor__required" aria-hidden="true">
+            <span
+              className={styles['person-editor__required']}
+              aria-hidden="true"
+            >
               {' '}
               *
             </span>
@@ -155,13 +156,13 @@ export function NewPersonPage() {
         {options ? (
           <select
             id={`person-${key}`}
-            className="person-editor__control"
+            className={styles['person-editor__control']}
             value={key === 'document' ? getDocument(draft) : draft[key]}
             onChange={(event) => update(key, event.target.value)}
           >
             {options.map((option, index) => (
               <option
-                className="person-editor__option"
+                className={styles['person-editor__option']}
                 key={option}
                 value={key === 'gender' && index === 0 ? '' : option}
               >
@@ -172,7 +173,7 @@ export function NewPersonPage() {
         ) : (
           <Input
             id={`person-${key}`}
-            className="person-editor__control"
+            className={styles['person-editor__control']}
             type={type}
             required={required}
             pattern={key === 'name' ? '.*\\S.*' : undefined}
@@ -186,20 +187,20 @@ export function NewPersonPage() {
 
   function renderSummary(entries: [string, string | number][]) {
     return (
-      <dl className="person-editor__summary">
+      <dl className={styles['person-editor__summary']}>
         {entries.map(([label, value]) => (
-          <div className="person-editor__summary-item" key={label}>
+          <div className={styles['person-editor__summary-item']} key={label}>
             <Typography
               component="dt"
               variant="inherit"
-              className="person-editor__summary-label"
+              className={styles['person-editor__summary-label']}
             >
               {label}
             </Typography>
             <Typography
               component="dd"
               variant="inherit"
-              className="person-editor__summary-value"
+              className={styles['person-editor__summary-value']}
             >
               {value}
             </Typography>
@@ -210,68 +211,82 @@ export function NewPersonPage() {
   }
 
   return (
-    <div className="person-editor route-enter">
-      <header className="person-editor__bar">
-        <nav className="person-editor__crumbs" aria-label="Хлебные крошки">
-          <Link className="person-editor__crumb-link" to="/#people">
+    <div className={`${styles['person-editor']} route-enter`}>
+      <header className={styles['person-editor__bar']}>
+        <nav
+          className={styles['person-editor__crumbs']}
+          aria-label="Хлебные крошки"
+        >
+          <Link className={styles['person-editor__crumb-link']} to="/#people">
             База подопечных
           </Link>
-          <img className="person-editor__crumb-icon" src={chevronUrl} alt="" />
+          <img
+            className={styles['person-editor__crumb-icon']}
+            src={chevronUrl}
+            alt=""
+          />
           <Typography
             component="span"
             variant="inherit"
-            className="person-editor__crumb-current"
+            className={styles['person-editor__crumb-current']}
             aria-current="page"
           >
             Новая карточка
           </Typography>
         </nav>
-        <div className="person-editor__bar-meta">
+        <div className={styles['person-editor__bar-meta']}>
           <Typography
             component="span"
             variant="inherit"
-            className="person-editor__badge"
+            className={styles['person-editor__badge']}
           >
             Общая база
           </Typography>
           <Typography
             component="time"
             variant="inherit"
-            className="person-editor__date"
+            className={styles['person-editor__date']}
           >
             {dateFormatter.format(new Date())}
           </Typography>
         </div>
       </header>
 
-      <Link className="person-editor__back-link" to="/#people">
+      <Link className={styles['person-editor__back-link']} to="/#people">
         <img
-          className="person-editor__icon person-editor__icon--back"
+          className={`${styles['person-editor__icon']} ${styles['person-editor__icon--back']}`}
           src={arrowUrl}
           alt=""
         />
         В общую базу
       </Link>
-      <Typography component="h1" variant="h1" className="person-editor__title">
+      <Typography
+        component="h1"
+        variant="h1"
+        className={styles['person-editor__title']}
+      >
         Новая карточка подопечного
       </Typography>
-      <Typography variant="inherit" className="person-editor__intro">
+      <Typography variant="inherit" className={styles['person-editor__intro']}>
         Сначала проверьте человека в общей базе. Все поля в этом прототипе
         заполняются демонстрационными сведениями.
       </Typography>
 
-      <ol className="person-editor__steps" aria-label="Этапы создания карточки">
+      <ol
+        className={styles['person-editor__steps']}
+        aria-label="Этапы создания карточки"
+      >
         {steps.map((label, index) => (
           <li
             key={label}
-            className="person-editor__step"
+            className={styles['person-editor__step']}
             data-complete={index < step}
             aria-current={index === step ? 'step' : undefined}
           >
-            <span className="person-editor__step-number">
+            <span className={styles['person-editor__step-number']}>
               {index < step ? (
                 <img
-                  className="person-editor__icon"
+                  className={styles['person-editor__icon']}
                   src={checkUrl}
                   alt="Завершён"
                 />
@@ -282,7 +297,7 @@ export function NewPersonPage() {
             <Typography
               component="span"
               variant="inherit"
-              className="person-editor__step-label"
+              className={styles['person-editor__step-label']}
             >
               {label}
             </Typography>
@@ -290,11 +305,11 @@ export function NewPersonPage() {
         ))}
       </ol>
 
-      <div className="person-editor__columns">
-        <form className="person-editor__form" onSubmit={continueForm}>
-          <div className="person-editor__form-heading">
+      <div className={styles['person-editor__form-area']}>
+        <form className={styles['person-editor__form']} onSubmit={continueForm}>
+          <div className={styles['person-editor__form-heading']}>
             <h2
-              className="person-editor__step-title"
+              className={styles['person-editor__step-title']}
               ref={heading}
               tabIndex={-1}
             >
@@ -303,7 +318,7 @@ export function NewPersonPage() {
             <Typography
               component="span"
               variant="inherit"
-              className="person-editor__step-count"
+              className={styles['person-editor__step-count']}
             >
               Шаг {step + 1} из {steps.length}
             </Typography>
@@ -311,15 +326,15 @@ export function NewPersonPage() {
 
           {step === 0 && (
             <>
-              <fieldset className="person-editor__type">
+              <fieldset className={styles['person-editor__type']}>
                 <Typography
                   component="legend"
                   variant="inherit"
-                  className="person-editor__label"
+                  className={styles['person-editor__label']}
                 >
                   Тип карточки
                 </Typography>
-                <div className="person-editor__type-options">
+                <div className={styles['person-editor__type-options']}>
                   {[
                     {
                       child: false,
@@ -333,11 +348,11 @@ export function NewPersonPage() {
                     },
                   ].map((item) => (
                     <label
-                      className="person-editor__type-option"
+                      className={styles['person-editor__type-option']}
                       key={item.title}
                     >
                       <input
-                        className="person-editor__radio"
+                        className={styles['person-editor__radio']}
                         type="radio"
                         name="card-type"
                         checked={draft.child === item.child}
@@ -349,18 +364,18 @@ export function NewPersonPage() {
                           }))
                         }
                       />
-                      <span className="person-editor__type-copy">
+                      <span className={styles['person-editor__type-copy']}>
                         <Typography
                           component="strong"
                           variant="inherit"
-                          className="person-editor__type-title"
+                          className={styles['person-editor__type-title']}
                         >
                           {item.title}
                         </Typography>
                         <Typography
                           component="span"
                           variant="inherit"
-                          className="person-editor__help"
+                          className={styles['person-editor__help']}
                         >
                           {item.description}
                         </Typography>
@@ -369,10 +384,13 @@ export function NewPersonPage() {
                   ))}
                 </div>
               </fieldset>
-              <div className="person-editor__fields">
+              <div className={styles['person-editor__fields']}>
                 {basicFields.map(renderField)}
               </div>
-              <Typography variant="inherit" className="person-editor__help">
+              <Typography
+                variant="inherit"
+                className={styles['person-editor__help']}
+              >
                 Звёздочкой отмечены обязательные поля. Остальные сведения можно
                 дополнить позже.
               </Typography>
@@ -381,7 +399,7 @@ export function NewPersonPage() {
 
           {step === 1 && (
             <>
-              <div className="person-editor__fields">
+              <div className={styles['person-editor__fields']}>
                 {renderField({
                   key: 'document',
                   label: 'Документ, удостоверяющий личность',
@@ -398,23 +416,26 @@ export function NewPersonPage() {
               </div>
               {draft.child && (
                 <section
-                  className="person-editor__section"
+                  className={styles['person-editor__section']}
                   aria-labelledby="person-representative"
                 >
                   <Typography
                     component="h3"
                     variant="h3"
-                    className="person-editor__section-title"
+                    className={styles['person-editor__section-title']}
                     id="person-representative"
                   >
                     Законный представитель
                   </Typography>
-                  <div className="person-editor__fields">
+                  <div className={styles['person-editor__fields']}>
                     {representativeFields.map(renderField)}
                   </div>
                 </section>
               )}
-              <Typography variant="inherit" className="person-editor__help">
+              <Typography
+                variant="inherit"
+                className={styles['person-editor__help']}
+              >
                 Отсутствующие реквизиты остаются незаполненными. Медицинские
                 сведения и обстоятельства не добавляются автоматически.
               </Typography>
@@ -424,31 +445,34 @@ export function NewPersonPage() {
           {step === 2 && (
             <>
               <section
-                className="person-editor__section"
+                className={styles['person-editor__section']}
                 aria-labelledby="person-relatives"
               >
                 <Typography
                   component="h3"
                   variant="h3"
-                  className="person-editor__section-title"
+                  className={styles['person-editor__section-title']}
                   id="person-relatives"
                 >
                   Родственники и представители
                 </Typography>
-                <Typography variant="inherit" className="person-editor__help">
+                <Typography
+                  variant="inherit"
+                  className={styles['person-editor__help']}
+                >
                   Связывайте только проверенные карточки из общей базы.
                 </Typography>
-                <div className="person-editor__field">
+                <div className={styles['person-editor__field']}>
                   <Typography
                     component="label"
                     variant="inherit"
-                    className="person-editor__label"
+                    className={styles['person-editor__label']}
                     htmlFor="person-related"
                   >
                     Добавить связанную карточку
                   </Typography>
                   <select
-                    className="person-editor__control"
+                    className={styles['person-editor__control']}
                     id="person-related"
                     value=""
                     onChange={(event) => {
@@ -459,14 +483,17 @@ export function NewPersonPage() {
                         ]);
                     }}
                   >
-                    <option className="person-editor__option" value="">
+                    <option
+                      className={styles['person-editor__option']}
+                      value=""
+                    >
                       Выберите человека
                     </option>
                     {people
                       .filter((person) => !draft.relatedIds.includes(person.id))
                       .map((person) => (
                         <option
-                          className="person-editor__option"
+                          className={styles['person-editor__option']}
                           key={person.id}
                           value={person.id}
                         >
@@ -476,16 +503,19 @@ export function NewPersonPage() {
                   </select>
                 </div>
                 {relatedPeople.map((person) => (
-                  <div className="person-editor__attachment" key={person.id}>
+                  <div
+                    className={styles['person-editor__attachment']}
+                    key={person.id}
+                  >
                     <Typography
                       component="span"
                       variant="inherit"
-                      className="person-editor__attachment-name"
+                      className={styles['person-editor__attachment-name']}
                     >
                       {person.name}
                     </Typography>
                     <Button
-                      className="person-editor__remove"
+                      className={styles['person-editor__remove']}
                       variant="ghost"
                       size="none"
                       onClick={() =>
@@ -501,33 +531,33 @@ export function NewPersonPage() {
                 ))}
               </section>
               <section
-                className="person-editor__section person-editor__section--divided"
+                className={`${styles['person-editor__section']} ${styles['person-editor__section--divided']}`}
                 aria-labelledby="person-files"
               >
-                <div className="person-editor__form-heading">
+                <div className={styles['person-editor__form-heading']}>
                   <Typography
                     component="h3"
                     variant="h3"
-                    className="person-editor__section-title"
+                    className={styles['person-editor__section-title']}
                     id="person-files"
                   >
                     Файлы
                   </Typography>
                   <Button
-                    className="person-editor__button person-editor__button--secondary"
+                    className={`${styles['person-editor__button']} ${styles['person-editor__button--secondary']}`}
                     variant="ghost"
                     size="none"
                     onClick={() => fileInput.current?.click()}
                   >
                     <img
-                      className="person-editor__icon"
+                      className={styles['person-editor__icon']}
                       src={uploadUrl}
                       alt=""
                     />
                     Добавить файлы
                   </Button>
                   <Input
-                    className="person-editor__file-input"
+                    className={styles['person-editor__file-input']}
                     ref={fileInput}
                     type="file"
                     multiple
@@ -535,36 +565,45 @@ export function NewPersonPage() {
                     onChange={addFiles}
                   />
                 </div>
-                <Typography variant="inherit" className="person-editor__help">
+                <Typography
+                  variant="inherit"
+                  className={styles['person-editor__help']}
+                >
                   Документ личности, медицинские документы, справки или
                   согласия. Только демонстрационные файлы, до 20 МБ каждый.
                 </Typography>
                 {fileError && (
                   <Typography
                     variant="inherit"
-                    className="person-editor__help"
+                    className={styles['person-editor__help']}
                     role="alert"
                   >
                     {fileError}
                   </Typography>
                 )}
                 {draft.files.length === 0 && (
-                  <Typography variant="inherit" className="person-editor__help">
+                  <Typography
+                    variant="inherit"
+                    className={styles['person-editor__help']}
+                  >
                     Файлы пока не выбраны. Их можно приложить позднее в
                     карточке.
                   </Typography>
                 )}
                 {draft.files.map((file) => (
-                  <div className="person-editor__attachment" key={fileId(file)}>
+                  <div
+                    className={styles['person-editor__attachment']}
+                    key={fileId(file)}
+                  >
                     <Typography
                       component="span"
                       variant="inherit"
-                      className="person-editor__attachment-name"
+                      className={styles['person-editor__attachment-name']}
                     >
                       {file.name}
                     </Typography>
                     <Button
-                      className="person-editor__remove"
+                      className={styles['person-editor__remove']}
                       variant="ghost"
                       size="none"
                       onClick={() =>
@@ -584,23 +623,26 @@ export function NewPersonPage() {
 
           {step === 3 && (
             <>
-              <div className="person-editor__preview">
-                <span className="person-editor__preview-avatar">
+              <div className={styles['person-editor__preview']}>
+                <span className={styles['person-editor__preview-avatar']}>
                   <img
-                    className="person-editor__preview-icon"
+                    className={styles['person-editor__preview-icon']}
                     src={personUrl}
                     alt=""
                   />
                 </span>
-                <div className="person-editor__preview-copy">
+                <div className={styles['person-editor__preview-copy']}>
                   <Typography
                     component="h3"
                     variant="h3"
-                    className="person-editor__section-title"
+                    className={styles['person-editor__section-title']}
                   >
                     {name}
                   </Typography>
-                  <Typography variant="inherit" className="person-editor__help">
+                  <Typography
+                    variant="inherit"
+                    className={styles['person-editor__help']}
+                  >
                     {cardType} ·{' '}
                     {draft.birthDate.split('-').reverse().join('.')} ·{' '}
                     {draft.city.trim() || 'Город не указан'}
@@ -623,94 +665,66 @@ export function NewPersonPage() {
               ])}
               <Typography
                 variant="inherit"
-                className="person-editor__notice person-editor__notice--match"
+                className={`${styles['person-editor__notice']} ${styles['person-editor__notice--match']}`}
               >
                 {possibleMatch
                   ? 'В демо-базе есть карточка с таким ФИО. Проверьте её перед сохранением.'
                   : 'По введённым данным возможных совпадений в демо-базе не найдено.'}
               </Typography>
-              <Typography variant="inherit" className="person-editor__notice">
+              <Typography
+                variant="inherit"
+                className={styles['person-editor__notice']}
+              >
                 Карточка будет доступна в демо-реестре до окончания работы с
                 разделом.
               </Typography>
             </>
           )}
 
-          <div className="person-editor__actions">
+          <div className={styles['person-editor__actions']}>
             <Button
-              className="person-editor__button person-editor__button--secondary"
+              className={`${styles['person-editor__button']} ${styles['person-editor__button--secondary']}`}
               variant="ghost"
               size="none"
               disabled={step === 0}
               onClick={() => setStep(step - 1)}
             >
               <img
-                className="person-editor__icon person-editor__icon--back"
+                className={`${styles['person-editor__icon']} ${styles['person-editor__icon--back']}`}
                 src={arrowUrl}
                 alt=""
               />{' '}
               Назад
             </Button>
             <Button
-              className="person-editor__button person-editor__button--primary"
+              className={`${styles['person-editor__button']} ${styles['person-editor__button--primary']}`}
               variant="ghost"
               size="none"
               type="submit"
             >
               {step === steps.length - 1 ? 'Создать карточку' : 'Продолжить'}
               <img
-                className="person-editor__icon"
+                className={styles['person-editor__icon']}
                 src={step === steps.length - 1 ? checkUrl : arrowUrl}
                 alt=""
               />
             </Button>
           </div>
         </form>
-
-        <aside
-          className="person-editor__aside"
-          aria-label="Предпросмотр карточки"
-        >
-          <Typography
-            component="h2"
-            variant="h3"
-            className="person-editor__aside-title"
-          >
-            Новая карточка
-          </Typography>
-          <Typography variant="inherit" className="person-editor__aside-name">
-            {name || 'ФИО ещё не указано'}
-          </Typography>
-          {renderSummary([
-            ['Тип', cardType],
-            ['Сотрудник', 'Демонстрационный просмотр'],
-            ['Фонд', demoFund],
-          ])}
-          <div className="person-editor__aside-note">
-            <img className="person-editor__icon" src={infoUrl} alt="" />
-            <Typography
-              variant="inherit"
-              className="person-editor__aside-description"
-            >
-              Возврат в реестр сохраняет черновик и выбранные файлы, пока открыт
-              раздел «База подопечных».
-            </Typography>
-          </div>
-        </aside>
       </div>
 
-      <footer className="person-editor__footer">
+      <footer className={styles['person-editor__footer']}>
         <Typography
           component="span"
           variant="inherit"
-          className="person-editor__footer-label"
+          className={styles['person-editor__footer-label']}
         >
           Создание карточки
         </Typography>
         <Typography
           component="span"
           variant="inherit"
-          className="person-editor__footer-label"
+          className={styles['person-editor__footer-label']}
         >
           Демонстрационные данные
         </Typography>

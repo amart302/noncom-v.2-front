@@ -1,5 +1,7 @@
 import { useId } from 'react';
 
+import styles from './people-page.module.scss';
+
 const personPath = 'M58 65C130 65 124 116 265 116';
 const appealPath = 'M103 188C160 188 172 142 265 116';
 const heartPath =
@@ -12,14 +14,14 @@ export function HelpIllustration() {
 
   return (
     <svg
-      className="people-page__illustration"
+      className={styles['people-page__illustration']}
       viewBox="0 0 440 230"
       fill="none"
       aria-hidden="true"
     >
-      <defs className="help-illustration__definitions">
+      <defs className={styles['help-illustration__definitions']}>
         <linearGradient
-          className="help-illustration__gradient"
+          className={styles['help-illustration__gradient']}
           id={core}
           x1="222"
           y1="55"
@@ -27,20 +29,23 @@ export function HelpIllustration() {
           y2="178"
           gradientUnits="userSpaceOnUse"
         >
-          <stop className="help-illustration__stop" stopColor="#efffc8" />
           <stop
-            className="help-illustration__stop"
+            className={styles['help-illustration__stop']}
+            stopColor="#efffc8"
+          />
+          <stop
+            className={styles['help-illustration__stop']}
             offset=".55"
             stopColor="#dff69e"
           />
           <stop
-            className="help-illustration__stop"
+            className={styles['help-illustration__stop']}
             offset="1"
             stopColor="#b2d64b"
           />
         </linearGradient>
         <linearGradient
-          className="help-illustration__gradient"
+          className={styles['help-illustration__gradient']}
           id={stream}
           x1="35"
           y1="200"
@@ -48,14 +53,17 @@ export function HelpIllustration() {
           y2="35"
           gradientUnits="userSpaceOnUse"
         >
-          <stop className="help-illustration__stop" stopColor="#3697b3" />
           <stop
-            className="help-illustration__stop"
+            className={styles['help-illustration__stop']}
+            stopColor="#3697b3"
+          />
+          <stop
+            className={styles['help-illustration__stop']}
             offset=".5"
             stopColor="#b4eee0"
           />
           <stop
-            className="help-illustration__stop"
+            className={styles['help-illustration__stop']}
             offset="1"
             stopColor="#dff69e"
           />
@@ -63,7 +71,7 @@ export function HelpIllustration() {
       </defs>
 
       <ellipse
-        className="help-illustration__track"
+        className={styles['help-illustration__track']}
         cx="265"
         cy="116"
         rx="143"
@@ -73,7 +81,7 @@ export function HelpIllustration() {
         opacity=".55"
       />
       <ellipse
-        className="help-illustration__orbit"
+        className={styles['help-illustration__orbit']}
         cx="265"
         cy="116"
         rx="143"
@@ -85,7 +93,7 @@ export function HelpIllustration() {
         strokeLinecap="round"
       />
       <ellipse
-        className="help-illustration__orbit help-illustration__orbit--cross"
+        className={`${styles['help-illustration__orbit']} ${styles['help-illustration__orbit--cross']}`}
         cx="265"
         cy="116"
         rx="107"
@@ -97,25 +105,25 @@ export function HelpIllustration() {
         opacity=".55"
       />
       <path
-        className="help-illustration__links"
+        className={styles['help-illustration__links']}
         d={`${personPath} ${appealPath} M265 116C338 116 340 53 398 53`}
         stroke={`url(#${stream})`}
         strokeWidth="1.5"
         opacity=".8"
       />
       <path
-        className="help-illustration__comet"
+        className={styles['help-illustration__comet']}
         d={personPath}
         pathLength="100"
       />
       <path
-        className="help-illustration__comet help-illustration__comet--appeal"
+        className={`${styles['help-illustration__comet']} ${styles['help-illustration__comet--appeal']}`}
         d={appealPath}
         pathLength="100"
       />
 
       <circle
-        className="help-illustration__echo"
+        className={styles['help-illustration__echo']}
         cx="265"
         cy="116"
         r="65"
@@ -123,28 +131,28 @@ export function HelpIllustration() {
         opacity=".2"
       />
       <circle
-        className="help-illustration__core-shadow"
+        className={styles['help-illustration__core-shadow']}
         cx="265"
         cy="122"
         r="60"
         fill="#3f5d13"
       />
       <circle
-        className="help-illustration__core"
+        className={styles['help-illustration__core']}
         cx="265"
         cy="116"
         r="60"
         fill={`url(#${core})`}
       />
       <path
-        className="help-illustration__shine"
+        className={styles['help-illustration__shine']}
         d="M227 85A49 49 0 0 1 280 70"
         stroke="#efffc8"
         strokeWidth="3"
         strokeLinecap="round"
       />
       <svg
-        className="help-illustration__heart-frame"
+        className={styles['help-illustration__heart-frame']}
         x="237"
         y="89"
         width="56"
@@ -152,7 +160,7 @@ export function HelpIllustration() {
         viewBox="0 0 256 256"
       >
         <path
-          className="help-illustration__heart"
+          className={styles['help-illustration__heart']}
           d={heartPath}
           fill="#3f5d13"
           fillOpacity=".2"
@@ -162,7 +170,7 @@ export function HelpIllustration() {
         />
       </svg>
       <path
-        className="help-illustration__front-orbit"
+        className={styles['help-illustration__front-orbit']}
         d="M132 157C178 204 340 184 393 83"
         stroke={`url(#${stream})`}
         strokeWidth="7"
@@ -172,27 +180,27 @@ export function HelpIllustration() {
       />
 
       <circle
-        className="help-illustration__node-shadow"
+        className={styles['help-illustration__node-shadow']}
         cx="58"
         cy="69"
         r="28"
         fill="#174e7e"
       />
       <circle
-        className="help-illustration__node"
+        className={styles['help-illustration__node']}
         cx="58"
         cy="65"
         r="28"
         fill="#c9e9ff"
       />
       <g
-        className="help-illustration__person"
+        className={styles['help-illustration__person']}
         stroke="#174e7e"
         strokeWidth="2"
         strokeLinecap="round"
       >
         <circle
-          className="help-illustration__person-head"
+          className={styles['help-illustration__person-head']}
           cx="58"
           cy="61"
           r="7"
@@ -200,26 +208,26 @@ export function HelpIllustration() {
           fillOpacity=".2"
         />
         <path
-          className="help-illustration__person-body"
+          className={styles['help-illustration__person-body']}
           d="M47 75a13 13 0 0 1 22 0"
         />
       </g>
       <circle
-        className="help-illustration__node-shadow"
+        className={styles['help-illustration__node-shadow']}
         cx="103"
         cy="192"
         r="26"
         fill="#6544a4"
       />
       <circle
-        className="help-illustration__node"
+        className={styles['help-illustration__node']}
         cx="103"
         cy="188"
         r="26"
         fill="#d8c8fa"
       />
       <path
-        className="help-illustration__document"
+        className={styles['help-illustration__document']}
         d="M96 178h9l5 5v15H96zm9 0v5h5m-10 5h6m-6 4h6"
         stroke="#6544a4"
         strokeWidth="1.7"
@@ -227,27 +235,27 @@ export function HelpIllustration() {
         strokeLinejoin="round"
       />
       <circle
-        className="help-illustration__satellite"
+        className={styles['help-illustration__satellite']}
         cx="398"
         cy="53"
         r="18"
         fill="#b4eee0"
       />
       <path
-        className="help-illustration__satellite-heart"
+        className={styles['help-illustration__satellite-heart']}
         d="M398 60s-8-4.5-8-9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 4.5-8 9-8 9Z"
         fill="#006447"
       />
-      <g className="help-illustration__sparks">
+      <g className={styles['help-illustration__sparks']}>
         <circle
-          className="help-illustration__spark"
+          className={styles['help-illustration__spark']}
           cx="265"
           cy="23"
           r="5"
           fill="#dff69e"
         />
         <circle
-          className="help-illustration__spark"
+          className={styles['help-illustration__spark']}
           cx="265"
           cy="209"
           r="3"

@@ -1,14 +1,14 @@
-import './workspace-layout.scss';
-
 import { Outlet } from 'react-router';
 
 import { Sidebar } from '@/widgets/sidebar';
 
+import styles from './workspace-layout.module.scss';
+
 export function WorkspaceLayout() {
   return (
-    <div className="workspace-layout">
+    <div className={styles['workspace-layout']}>
       <Sidebar />
-      <main className="workspace-layout__content">
+      <main className={styles['workspace-layout__content']}>
         <Outlet />
       </main>
     </div>

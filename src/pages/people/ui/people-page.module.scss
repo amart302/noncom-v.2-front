@@ -5,6 +5,25 @@
   --people-action-background: #0c3e30;
   --people-action-text: #f5faf5;
 
+  &__add-label,
+  &__bar-title,
+  &__count,
+  &__dialog-description,
+  &__footer-label,
+  &__footer-note,
+  &__relatives-label,
+  &__today {
+    overflow-wrap: anywhere;
+  }
+
+  &__list {
+    min-width: 0;
+  }
+
+  &__filter-option {
+    color: inherit;
+  }
+
   display: grid;
   min-height: 100%;
   grid-template-rows: auto auto auto auto auto 1fr auto;
@@ -349,6 +368,30 @@
 
 .help-illustration__orbit {
   stroke-dasharray: 24 76;
+}
+
+:where(
+  .help-illustration__core,
+  .help-illustration__core-shadow,
+  .help-illustration__definitions,
+  .help-illustration__document,
+  .help-illustration__front-orbit,
+  .help-illustration__gradient,
+  .help-illustration__heart-frame,
+  .help-illustration__links,
+  .help-illustration__node,
+  .help-illustration__node-shadow,
+  .help-illustration__person,
+  .help-illustration__person-body,
+  .help-illustration__person-head,
+  .help-illustration__satellite,
+  .help-illustration__satellite-heart,
+  .help-illustration__shine,
+  .help-illustration__spark,
+  .help-illustration__stop,
+  .help-illustration__track
+) {
+  pointer-events: none;
 }
 
 .help-illustration__orbit--cross {

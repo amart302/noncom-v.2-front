@@ -1,6 +1,6 @@
-import './pointer-effect.scss';
-
 import { useEffect, useRef } from 'react';
+
+import styles from './pointer-effect.module.scss';
 
 export function PointerEffect() {
   const dotRef = useRef<HTMLSpanElement>(null);
@@ -128,8 +128,16 @@ export function PointerEffect() {
 
   return (
     <>
-      <span ref={dotRef} className="pointer-effect__dot" aria-hidden="true" />
-      <span ref={ringRef} className="pointer-effect__ring" aria-hidden="true" />
+      <span
+        ref={dotRef}
+        className={styles['pointer-effect__dot']}
+        aria-hidden="true"
+      />
+      <span
+        ref={ringRef}
+        className={styles['pointer-effect__ring']}
+        aria-hidden="true"
+      />
     </>
   );
 }

@@ -5,8 +5,8 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    width: 240px;
-    padding: 8px;
+    width: 224px;
+    padding: 8px 0 8px 8px;
     cursor: pointer;
   }
 
@@ -153,6 +153,12 @@
   &__icon--animation {
     width: 18px;
     height: 18px;
+  }
+
+  &__control-label,
+  &__logout-label,
+  &__theme-label {
+    overflow-wrap: anywhere;
   }
 
   @media (prefers-reduced-motion: no-preference) {

@@ -1,5 +1,3 @@
-import './account-menu.scss';
-
 import { useEffect, useRef, useState } from 'react';
 
 import { removeTokenFromStorage } from '@/shared/lib';
@@ -12,6 +10,7 @@ import checkUrl from '../assets/check.svg';
 import cursorEffectUrl from '../assets/cursor-effect.svg';
 import logoutUrl from '../assets/logout.svg';
 import userUrl from '../assets/user.svg';
+import styles from './account-menu.module.scss';
 
 const themes = [
   { id: 'light', label: 'Светлый' },
@@ -78,37 +77,45 @@ export function AccountMenu() {
   }
 
   return (
-    <details className="account-menu" ref={menuRef}>
-      <summary className="account-menu__trigger">
-        <img className="account-menu__user-icon" src={userUrl} alt="" />
+    <details className={styles['account-menu']} ref={menuRef}>
+      <summary className={styles['account-menu__trigger']}>
+        <img
+          className={styles['account-menu__user-icon']}
+          src={userUrl}
+          alt=""
+        />
         <Typography
           component="span"
           variant="inherit"
-          className="account-menu__label"
+          className={styles['account-menu__label']}
         >
           Вымышленные данные
         </Typography>
-        <img className="account-menu__caret" src={caretDownUrl} alt="" />
+        <img
+          className={styles['account-menu__caret']}
+          src={caretDownUrl}
+          alt=""
+        />
       </summary>
 
-      <div className="account-menu__panel">
+      <div className={styles['account-menu__panel']}>
         <Typography
           component="h2"
           variant="inherit"
-          className="account-menu__heading"
+          className={styles['account-menu__heading']}
           id="account-menu-theme"
         >
           Тема оформления
         </Typography>
         <div
-          className="account-menu__themes"
+          className={styles['account-menu__themes']}
           role="group"
           aria-labelledby="account-menu-theme"
         >
           {themes.map(({ id, label }) => (
             <Button
               key={id}
-              className="account-menu__theme"
+              className={styles['account-menu__theme']}
               variant="ghost"
               size="none"
               aria-pressed={theme === id}
@@ -116,19 +123,19 @@ export function AccountMenu() {
             >
               {theme === id && (
                 <img
-                  className="account-menu__theme-check"
+                  className={styles['account-menu__theme-check']}
                   src={checkUrl}
                   alt=""
                 />
               )}
               <span
-                className={`account-menu__swatch account-menu__swatch--${id}`}
+                className={`${styles['account-menu__swatch']} ${styles[`account-menu__swatch--${id}`]}`}
                 aria-hidden="true"
               />
               <Typography
                 component="span"
                 variant="inherit"
-                className="account-menu__theme-label"
+                className={styles['account-menu__theme-label']}
               >
                 {label}
               </Typography>
@@ -136,9 +143,9 @@ export function AccountMenu() {
           ))}
         </div>
 
-        <div className="account-menu__controls">
+        <div className={styles['account-menu__controls']}>
           <Button
-            className="account-menu__control"
+            className={styles['account-menu__control']}
             variant="ghost"
             size="none"
             aria-label="Эффект курсора"
@@ -146,20 +153,20 @@ export function AccountMenu() {
             onClick={() => setCursorEffect(!cursorEffect)}
           >
             <img
-              className="account-menu__icon account-menu__icon--cursor"
+              className={`${styles['account-menu__icon']} ${styles['account-menu__icon--cursor']}`}
               src={cursorEffectUrl}
               alt=""
             />
             <Typography
               component="span"
               variant="inherit"
-              className="account-menu__control-label"
+              className={styles['account-menu__control-label']}
             >
               {cursorEffect ? 'Обычный курсор' : 'Эффект курсора'}
             </Typography>
           </Button>
           <Button
-            className="account-menu__control"
+            className={styles['account-menu__control']}
             variant="ghost"
             size="none"
             aria-label="Анимация"
@@ -167,14 +174,14 @@ export function AccountMenu() {
             onClick={() => setAnimation(!animation)}
           >
             <img
-              className="account-menu__icon account-menu__icon--animation"
+              className={`${styles['account-menu__icon']} ${styles['account-menu__icon--animation']}`}
               src={animation ? animationPauseUrl : animationPlayUrl}
               alt=""
             />
             <Typography
               component="span"
               variant="inherit"
-              className="account-menu__control-label"
+              className={styles['account-menu__control-label']}
             >
               {animation ? 'Анимация включена' : 'Анимация выключена'}
             </Typography>
@@ -182,7 +189,7 @@ export function AccountMenu() {
         </div>
 
         <Button
-          className="account-menu__logout"
+          className={styles['account-menu__logout']}
           variant="ghost"
           size="none"
           onClick={signOut}
@@ -190,11 +197,15 @@ export function AccountMenu() {
           <Typography
             component="span"
             variant="inherit"
-            className="account-menu__logout-label"
+            className={styles['account-menu__logout-label']}
           >
             Выйти из системы
           </Typography>
-          <img className="account-menu__icon" src={logoutUrl} alt="" />
+          <img
+            className={styles['account-menu__icon']}
+            src={logoutUrl}
+            alt=""
+          />
         </Button>
       </div>
     </details>

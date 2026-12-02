@@ -1,5 +1,3 @@
-import './sidebar.scss';
-
 import { useId, useState } from 'react';
 import { Link, matchPath, useLocation } from 'react-router';
 
@@ -8,6 +6,7 @@ import { Button, Typography } from '@/shared/ui';
 import collapseUrl from '../assets/collapse.svg';
 import homeUrl from '../assets/home.svg';
 import peopleUrl from '../assets/people.svg';
+import styles from './sidebar.module.scss';
 
 const sections = [
   { path: '/', to: '/', label: 'Главная', icon: homeUrl },
@@ -25,19 +24,25 @@ export function Sidebar() {
   const { pathname } = useLocation();
 
   return (
-    <aside className={collapsed ? 'sidebar sidebar--collapsed' : 'sidebar'}>
-      <div className="sidebar__heading">
+    <aside
+      className={
+        collapsed
+          ? `${styles.sidebar} ${styles['sidebar--collapsed']}`
+          : styles.sidebar
+      }
+    >
+      <div className={styles['sidebar__heading']}>
         {!collapsed && (
           <Typography
             component="span"
             variant="inherit"
-            className="sidebar__title"
+            className={styles['sidebar__title']}
           >
             Работа фонда
           </Typography>
         )}
         <Button
-          className="sidebar__toggle"
+          className={styles['sidebar__toggle']}
           size="none"
           variant="ghost"
           aria-controls={navigationId}
@@ -47,12 +52,16 @@ export function Sidebar() {
           }
           onClick={() => setCollapsed(!collapsed)}
         >
-          <img className="sidebar__toggle-icon" src={collapseUrl} alt="" />
+          <img
+            className={styles['sidebar__toggle-icon']}
+            src={collapseUrl}
+            alt=""
+          />
         </Button>
       </div>
 
       <nav
-        className="sidebar__navigation"
+        className={styles['sidebar__navigation']}
         id={navigationId}
         aria-label="Работа фонда"
       >
@@ -60,7 +69,7 @@ export function Sidebar() {
           <Link
             key={to}
             to={to}
-            className="sidebar__link"
+            className={styles['sidebar__link']}
             aria-label={label}
             aria-current={
               matchPath({ path, end: path === '/' }, pathname)
@@ -69,12 +78,12 @@ export function Sidebar() {
             }
             title={collapsed ? label : undefined}
           >
-            <img className="sidebar__link-icon" src={icon} alt="" />
+            <img className={styles['sidebar__link-icon']} src={icon} alt="" />
             {!collapsed && (
               <Typography
                 component="span"
                 variant="inherit"
-                className="sidebar__link-label"
+                className={styles['sidebar__link-label']}
               >
                 {label}
               </Typography>

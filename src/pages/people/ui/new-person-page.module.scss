@@ -4,6 +4,22 @@
   --person-secondary: var(--sidebar-active-background);
   --person-secondary-text: var(--sidebar-active-text);
 
+  &__crumb-current,
+  &__crumb-link,
+  &__date,
+  &__footer-label,
+  &__step-label {
+    overflow-wrap: anywhere;
+  }
+
+  &__file-input[hidden] {
+    display: none;
+  }
+
+  &__option {
+    color: inherit;
+  }
+
   &__bar,
   &__crumbs,
   &__bar-meta,
@@ -14,7 +30,6 @@
   &__attachment,
   &__actions,
   &__button,
-  &__aside-note,
   &__footer {
     display: flex;
     align-items: center;
@@ -128,23 +143,15 @@
     color: var(--person-secondary-text);
   }
 
-  &__columns {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(200px, 250px);
-    align-items: start;
-    gap: 30px;
+  &__form-area {
     margin-top: 32px;
   }
 
-  &__form,
-  &__aside {
+  &__form {
     display: grid;
     gap: 24px;
     padding: 26px;
     border-radius: 4px;
-  }
-
-  &__form {
     border: 1px solid var(--border-subtle);
     background: var(--header-search-background);
   }
@@ -265,8 +272,7 @@
   }
 
   &__attachment-name,
-  &__summary-value,
-  &__aside-name {
+  &__summary-value {
     overflow-wrap: anywhere;
   }
 
@@ -342,47 +348,12 @@
     transform: rotate(180deg);
   }
 
-  &__button--primary &__icon,
-  &__aside &__icon {
+  &__button--primary &__icon {
     filter: brightness(0) invert(1);
   }
 
   &__button--secondary &__icon {
     filter: url(#icon-sidebar-active);
-  }
-
-  &__aside {
-    gap: 16px;
-    background: var(--header-background);
-    color: var(--header-text);
-  }
-
-  &__aside-title {
-    font-size: 18px;
-  }
-
-  &__aside-name {
-    font-size: 16px;
-    font-weight: 700;
-  }
-
-  &__aside &__summary {
-    grid-template-columns: 1fr;
-  }
-
-  &__aside &__summary-label,
-  &__aside-description {
-    color: color-mix(in srgb, var(--header-text) 80%, transparent);
-  }
-
-  &__aside-note {
-    align-items: flex-start;
-    gap: 10px;
-    padding-top: 16px;
-    border-top: 1px solid
-      color-mix(in srgb, var(--header-text) 20%, transparent);
-    font-size: 13px;
-    line-height: 1.6;
   }
 
   &__footer {
@@ -396,10 +367,6 @@
 }
 
 @media (max-width: 1050px) {
-  .person-editor__columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .person-editor__steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -411,8 +378,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .person-editor__form,
-  .person-editor__aside {
+  .person-editor__form {
     padding: 16px;
   }
 

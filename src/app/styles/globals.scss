@@ -67,11 +67,6 @@
   --border-subtle: #708d36;
 }
 
-.icon-filters {
-  position: absolute;
-  pointer-events: none;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   :root[data-home-motion='true'] .route-enter {
     animation: route-enter 200ms ease-out;

@@ -1,0 +1,11 @@
+.icon-filters {
+  position: absolute;
+  pointer-events: none;
+}
+
+.icon-filters__definitions,
+.icon-filters__filter,
+.icon-filters__color,
+.icon-filters__shape {
+  pointer-events: none;
+}

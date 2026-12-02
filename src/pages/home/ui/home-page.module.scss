@@ -29,6 +29,40 @@
   stop-color: var(--theme-mesh-highlight);
 }
 
+:where(
+  .home-page__background-composite,
+  .home-page__background-definitions,
+  .home-page__background-displacement,
+  .home-page__background-field,
+  .home-page__background-filter,
+  .home-page__background-gradient,
+  .home-page__background-lines,
+  .home-page__background-neutral
+) {
+  pointer-events: none;
+}
+
+.home-page__heading,
+.home-page__section-title-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.home-page__intro-text,
+.home-page__intro-break,
+.home-page__navigation,
+.home-page__footer-label,
+.home-page__cursor-hint {
+  min-width: 0;
+}
+
 .home-page__background-base {
   stroke: var(--theme-mesh);
   opacity: 0.2475;
