@@ -41,10 +41,10 @@ export function PeoplePage() {
     );
   });
 
-  function openDialog(person: Person) {
+  const openDialog = (person: Person) => {
     setSelected(person);
     dialog.current?.showModal();
-  }
+  };
 
   const filters = [
     {

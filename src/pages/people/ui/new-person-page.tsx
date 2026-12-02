@@ -88,14 +88,14 @@ export function NewPersonPage() {
     heading.current?.scrollIntoView({ block: 'center' });
   }, [step]);
 
-  function update<Key extends keyof PersonDraft>(
+  const update = <Key extends keyof PersonDraft>(
     key: Key,
     value: PersonDraft[Key],
-  ) {
+  ) => {
     setDraft((current) => ({ ...current, [key]: value }));
-  }
+  };
 
-  function continueForm(event: SubmitEvent<HTMLFormElement>) {
+  const continueForm = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (step < steps.length - 1) {
       setStep(step + 1);
@@ -107,9 +107,9 @@ export function NewPersonPage() {
     }
     saveDraft();
     void navigate('/#people');
-  }
+  };
 
-  function addFiles(event: ChangeEvent<HTMLInputElement>) {
+  const addFiles = (event: ChangeEvent<HTMLInputElement>) => {
     const picked = Array.from(event.currentTarget.files ?? []);
     const valid = picked.filter((file) => file.size <= 20 * 1024 * 1024);
     setFileError(
@@ -124,9 +124,16 @@ export function NewPersonPage() {
       ),
     }));
     event.currentTarget.value = '';
-  }
+  };
 
-  function renderField({ key, label, type, wide, required, options }: Field) {
+  const renderField = ({
+    key,
+    label,
+    type,
+    wide,
+    required,
+    options,
+  }: Field) => {
     return (
       <div
         key={key}
@@ -183,9 +190,9 @@ export function NewPersonPage() {
         )}
       </div>
     );
-  }
+  };
 
-  function renderSummary(entries: [string, string | number][]) {
+  const renderSummary = (entries: [string, string | number][]) => {
     return (
       <dl className={styles['person-editor__summary']}>
         {entries.map(([label, value]) => (
@@ -208,7 +215,7 @@ export function NewPersonPage() {
         ))}
       </dl>
     );
-  }
+  };
 
   return (
     <div className={`${styles['person-editor']} route-enter`}>

@@ -36,12 +36,12 @@ export function AccountMenu() {
   );
 
   useEffect(() => {
-    function closeOnOutsideClick(event: MouseEvent) {
+    const closeOnOutsideClick = (event: MouseEvent) => {
       const menu = menuRef.current;
       if (menu?.open && !event.composedPath().includes(menu)) {
         menu.open = false;
       }
-    }
+    };
 
     document.addEventListener('click', closeOnOutsideClick, true);
     return () =>
@@ -67,9 +67,9 @@ export function AccountMenu() {
     const root = document.documentElement;
     root.dataset.cursorEffect = 'true';
 
-    function handleEscape(event: KeyboardEvent) {
+    const handleEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setCursorEffect(false);
-    }
+    };
 
     window.addEventListener('keydown', handleEscape);
 
@@ -79,29 +79,29 @@ export function AccountMenu() {
     };
   }, [cursorEffect]);
 
-  function saveUiPreference(key: string, value: Theme | boolean) {
+  const saveUiPreference = (key: string, value: Theme | boolean) => {
     localStorage.setItem(key, String(value));
-  }
+  };
 
-  function changeTheme(nextTheme: Theme) {
+  const changeTheme = (nextTheme: Theme) => {
     setTheme(nextTheme);
     saveUiPreference('noncom.theme', nextTheme);
-  }
+  };
 
-  function changeCursorEffect(enabled: boolean) {
+  const changeCursorEffect = (enabled: boolean) => {
     setCursorEffect(enabled);
     saveUiPreference('noncom.cursor-effect', enabled);
-  }
+  };
 
-  function changeAnimation(enabled: boolean) {
+  const changeAnimation = (enabled: boolean) => {
     setAnimation(enabled);
     saveUiPreference('noncom.animation', enabled);
-  }
+  };
 
-  function signOut() {
+  const signOut = () => {
     removeTokenFromStorage();
     if (menuRef.current) menuRef.current.open = false;
-  }
+  };
 
   return (
     <details className={styles['account-menu']} ref={menuRef}>

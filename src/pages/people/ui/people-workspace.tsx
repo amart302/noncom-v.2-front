@@ -15,7 +15,7 @@ export function PeopleWorkspace() {
   const [people, setPeople] = useState(demoPeople);
   const [draft, setDraft] = useState(emptyDraft);
 
-  function saveDraft() {
+  const saveDraft = () => {
     setPeople((current) => [
       ...current,
       {
@@ -36,7 +36,7 @@ export function PeopleWorkspace() {
       },
     ]);
     setDraft(emptyDraft);
-  }
+  };
 
   return (
     <Outlet
