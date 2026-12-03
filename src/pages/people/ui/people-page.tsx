@@ -3,12 +3,12 @@ import { Link, useOutletContext } from 'react-router';
 
 import { Button, Input, Typography } from '@/shared/ui';
 
+import type { Person } from '../api/people-api';
 import calendarUrl from '../assets/calendar.svg';
 import chevronUrl from '../assets/chevron.svg';
 import phoneUrl from '../assets/phone.svg';
 import plusUrl from '../assets/plus.svg';
 import { HelpIllustration } from './help-illustration';
-import type { Person } from './people-api';
 import styles from './people-page.module.scss';
 import type { PeopleWorkspaceContext } from './people-workspace';
 

@@ -9,16 +9,16 @@ import {
 } from 'react';
 import { Outlet } from 'react-router';
 
-import { useSession } from '@/features/auth/session-context';
+import { useSession } from '@/features/auth';
 
 import {
   getPeopleRegistry,
   type Person,
   type RegistryFilters,
   type RegistryPage,
-} from './people-api';
-import { createPersonCard } from './person-create-api';
-import { emptyDraft, type PersonDraft } from './person-draft';
+} from '../api/people-api';
+import { createPersonCard } from '../api/person-create-api';
+import { emptyDraft, type PersonDraft } from '../model/person-draft';
 
 type RegistryState =
   | { status: 'loading' }

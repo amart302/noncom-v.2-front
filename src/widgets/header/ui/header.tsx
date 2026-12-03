@@ -1,6 +1,6 @@
 import { Link, useMatch } from 'react-router';
 
-import { useSession } from '@/features/auth/session-context';
+import { useSession } from '@/features/auth';
 import { updateCursorReveal } from '@/shared/lib';
 import { Input, Typography } from '@/shared/ui';
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { useSession } from '@/features/auth/session-context';
+import { useSession } from '@/features/auth';
 import { Button, Typography } from '@/shared/ui';
 
 import animationPauseUrl from '../assets/animation-pause.svg';

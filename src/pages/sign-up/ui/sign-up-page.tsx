@@ -1,8 +1,6 @@
 import { Link } from 'react-router';
 
-import { register } from '@/features/auth/auth-api';
-import { validateRegistration } from '@/features/auth/auth-validation';
-import { useAuthForm } from '@/features/auth/use-auth-form';
+import { register, useAuthForm, validateRegistration } from '@/features/auth';
 import { Button, Input, Typography } from '@/shared/ui';
 
 export const SignUpPage = () => {

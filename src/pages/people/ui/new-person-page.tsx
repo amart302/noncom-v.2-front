@@ -9,20 +9,18 @@ import { Link, useNavigate, useOutletContext } from 'react-router';
 
 import { Button, Input, Typography } from '@/shared/ui';
 
-import arrowUrl from '../assets/arrow.svg';
-import checkUrl from '../assets/check.svg';
-import chevronUrl from '../assets/chevron.svg';
-import personUrl from '../assets/person.svg';
-import uploadUrl from '../assets/upload.svg';
-import styles from './new-person-page.module.scss';
-import type { PeopleWorkspaceContext } from './people-workspace';
 import {
   type DuplicateReview,
   getPersonRequestError,
   getPersonReview,
   readDuplicateReview,
   serializePersonCard,
-} from './person-create-api';
+} from '../api/person-create-api';
+import arrowUrl from '../assets/arrow.svg';
+import checkUrl from '../assets/check.svg';
+import chevronUrl from '../assets/chevron.svg';
+import personUrl from '../assets/person.svg';
+import uploadUrl from '../assets/upload.svg';
 import {
   documentLabels,
   type DraftAttachment,
@@ -34,14 +32,16 @@ import {
   type PersonTextField,
   relationLabels,
   steps,
-} from './person-draft';
+} from '../model/person-draft';
 import {
   findInvalidStep,
   localDate,
   type PersonErrors,
   reasonForFiles,
   validatePerson,
-} from './person-validation';
+} from '../model/person-validation';
+import styles from './new-person-page.module.scss';
+import type { PeopleWorkspaceContext } from './people-workspace';
 
 type Field = {
   key: PersonTextField;

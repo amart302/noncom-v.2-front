@@ -1,6 +1,6 @@
 import { Route, Routes, useLocation } from 'react-router';
 
-import { RequireSession } from '@/features/auth/require-session';
+import { RequireSession } from '@/features/auth';
 import { HomePage } from '@/pages/home';
 import { NewPersonPage, PeoplePage, PeopleWorkspace } from '@/pages/people';
 import { SignInPage } from '@/pages/sign-in';

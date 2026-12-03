@@ -1,8 +1,6 @@
 import { Link } from 'react-router';
 
-import { login } from '@/features/auth/auth-api';
-import { validateLogin } from '@/features/auth/auth-validation';
-import { useAuthForm } from '@/features/auth/use-auth-form';
+import { login, useAuthForm, validateLogin } from '@/features/auth';
 import { Button, Input, Typography } from '@/shared/ui';
 
 export const SignInPage = () => {

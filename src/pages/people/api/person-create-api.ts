@@ -6,7 +6,7 @@ import {
   type DraftAttachment,
   getDocumentType,
   type PersonDraft,
-} from './person-draft';
+} from '../model/person-draft';
 
 export type DuplicateReview = {
   duplicateReview: string;

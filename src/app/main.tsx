@@ -5,7 +5,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
 
-import { SessionProvider } from '@/features/auth/session-provider';
+import { SessionProvider } from '@/features/auth';
 
 import App from './app';
 
