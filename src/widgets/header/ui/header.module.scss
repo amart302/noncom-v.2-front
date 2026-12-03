@@ -85,3 +85,25 @@
     opacity: 1;
   }
 }
+
+.header__sign-in {
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (width < 48rem) {
+  .header {
+    gap: 12px;
+    padding-inline: var(--page-gutter);
+  }
+
+  .header--inner {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .header__search {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

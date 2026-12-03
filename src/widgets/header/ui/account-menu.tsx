@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { removeTokenFromStorage } from '@/shared/lib';
+import { useSession } from '@/features/auth/session-context';
 import { Button, Typography } from '@/shared/ui';
 
 import animationPauseUrl from '../assets/animation-pause.svg';
@@ -11,29 +11,27 @@ import cursorEffectUrl from '../assets/cursor-effect.svg';
 import logoutUrl from '../assets/logout.svg';
 import userUrl from '../assets/user.svg';
 import styles from './account-menu.module.scss';
+import { themes, type useAppearanceSettings } from './use-appearance-settings';
 
-const themes = [
-  { id: 'light', label: 'Светлый' },
-  { id: 'dark', label: 'Тёмный' },
-  { id: 'green', label: 'Зелёный' },
-] as const;
-
-type Theme = (typeof themes)[number]['id'];
-
-export function AccountMenu() {
+export const AccountMenu = ({
+  appearance,
+  organizationName,
+}: {
+  appearance: ReturnType<typeof useAppearanceSettings>;
+  organizationName?: string;
+}) => {
   const menuRef = useRef<HTMLDetailsElement>(null);
-  const [theme, setTheme] = useState<Theme>(() => {
-    const saved = localStorage.getItem('noncom.theme');
-    return themes.find(({ id }) => id === saved)?.id ?? 'light';
-  });
-
-  const [cursorEffect, setCursorEffect] = useState(
-    () => localStorage.getItem('noncom.cursor-effect') !== 'false',
-  );
-
-  const [animation, setAnimation] = useState(
-    () => localStorage.getItem('noncom.animation') !== 'false',
-  );
+  const { endSession } = useSession();
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const [logoutError, setLogoutError] = useState(false);
+  const {
+    theme,
+    cursorEffect,
+    animation,
+    changeTheme,
+    changeCursorEffect,
+    changeAnimation,
+  } = appearance;
 
   useEffect(() => {
     const closeOnOutsideClick = (event: MouseEvent) => {
@@ -48,59 +46,16 @@ export function AccountMenu() {
       document.removeEventListener('click', closeOnOutsideClick, true);
   }, []);
 
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    root.dataset.homeMotion = String(animation);
-
-    return () => {
-      delete root.dataset.homeMotion;
-    };
-  }, [animation]);
-
-  useEffect(() => {
-    if (!cursorEffect) return;
-
-    const root = document.documentElement;
-    root.dataset.cursorEffect = 'true';
-
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setCursorEffect(false);
-    };
-
-    window.addEventListener('keydown', handleEscape);
-
-    return () => {
-      delete root.dataset.cursorEffect;
-      window.removeEventListener('keydown', handleEscape);
-    };
-  }, [cursorEffect]);
-
-  const saveUiPreference = (key: string, value: Theme | boolean) => {
-    localStorage.setItem(key, String(value));
-  };
-
-  const changeTheme = (nextTheme: Theme) => {
-    setTheme(nextTheme);
-    saveUiPreference('noncom.theme', nextTheme);
-  };
-
-  const changeCursorEffect = (enabled: boolean) => {
-    setCursorEffect(enabled);
-    saveUiPreference('noncom.cursor-effect', enabled);
-  };
-
-  const changeAnimation = (enabled: boolean) => {
-    setAnimation(enabled);
-    saveUiPreference('noncom.animation', enabled);
-  };
-
-  const signOut = () => {
-    removeTokenFromStorage();
-    if (menuRef.current) menuRef.current.open = false;
+  const signOut = async () => {
+    setLogoutError(false);
+    setIsSigningOut(true);
+    try {
+      await endSession();
+    } catch {
+      setLogoutError(true);
+    } finally {
+      setIsSigningOut(false);
+    }
   };
 
   return (
@@ -115,8 +70,9 @@ export function AccountMenu() {
           component="span"
           variant="inherit"
           className={styles['account-menu__label']}
+          title={organizationName}
         >
-          Вымышленные данные
+          {organizationName ?? 'Аккаунт'}
         </Typography>
         <img
           className={styles['account-menu__caret']}
@@ -219,14 +175,15 @@ export function AccountMenu() {
           className={styles['account-menu__logout']}
           variant="ghost"
           size="none"
-          onClick={signOut}
+          onClick={() => void signOut()}
+          disabled={isSigningOut}
         >
           <Typography
             component="span"
             variant="inherit"
             className={styles['account-menu__logout-label']}
           >
-            Выйти из системы
+            {isSigningOut ? 'Выходим…' : 'Выйти из системы'}
           </Typography>
           <img
             className={styles['account-menu__icon']}
@@ -234,7 +191,16 @@ export function AccountMenu() {
             alt=""
           />
         </Button>
+        {logoutError && (
+          <Typography
+            role="alert"
+            variant="inherit"
+            className={styles['account-menu__logout-error']}
+          >
+            Не удалось выйти. Попробуйте ещё раз.
+          </Typography>
+        )}
       </div>
     </details>
   );
-}
+};

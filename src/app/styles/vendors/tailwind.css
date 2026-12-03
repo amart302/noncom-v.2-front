@@ -2,6 +2,8 @@
 
 @theme inline {
   --color-border-subtle: var(--border-subtle);
+  --color-menu-background: var(--menu-background);
+  --color-theme-accent: var(--theme-accent);
 }
 
 @theme {

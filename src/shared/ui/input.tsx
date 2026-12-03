@@ -1,11 +1,13 @@
 import { type ComponentProps, useId } from 'react';
 
+import { Typography } from './typography';
+
 type InputProps = ComponentProps<'input'> & {
   label?: string;
   error?: string;
 };
 
-export function Input({
+export const Input = ({
   id,
   label,
   error,
@@ -13,7 +15,7 @@ export function Input({
   'aria-describedby': describedBy,
   'aria-invalid': invalid,
   ...props
-}: InputProps) {
+}: InputProps) => {
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const errorId = `${inputId}-error`;
@@ -21,9 +23,13 @@ export function Input({
     .filter(Boolean)
     .join(' ');
 
+  const isCheckbox = props.type === 'checkbox';
   const classes = [
-    'w-full rounded-md border px-3 py-2 disabled:opacity-50',
-    error ? 'border-red-500' : 'border-slate-300',
+    'disabled:opacity-50',
+    isCheckbox
+      ? 'size-4 shrink-0 accent-theme-accent'
+      : 'w-full rounded-md border px-3 py-2',
+    !isCheckbox && (error ? 'border-red-500' : 'border-slate-300'),
     className,
   ]
     .filter(Boolean)
@@ -43,13 +49,34 @@ export function Input({
 
   return (
     <div className="flex flex-col gap-1">
-      {label && <label htmlFor={inputId}>{label}</label>}
-      {input}
+      {label && isCheckbox ? (
+        <Typography
+          component="label"
+          variant="inherit"
+          className="flex w-fit items-center gap-2"
+        >
+          {input}
+          {label}
+        </Typography>
+      ) : (
+        <>
+          {label && (
+            <Typography component="label" variant="inherit" htmlFor={inputId}>
+              {label}
+            </Typography>
+          )}
+          {input}
+        </>
+      )}
       {error && (
-        <p id={errorId} className="text-sm text-red-600">
+        <Typography
+          variant="inherit"
+          id={errorId}
+          className="text-sm text-red-600"
+        >
           {error}
-        </p>
+        </Typography>
       )}
     </div>
   );
-}
+};

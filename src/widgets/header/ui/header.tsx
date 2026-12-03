@@ -1,5 +1,6 @@
 import { Link, useMatch } from 'react-router';
 
+import { useSession } from '@/features/auth/session-context';
 import { updateCursorReveal } from '@/shared/lib';
 import { Input, Typography } from '@/shared/ui';
 
@@ -7,9 +8,18 @@ import logoUrl from '../assets/noncom-logo.svg';
 import searchUrl from '../assets/search.svg';
 import { AccountMenu } from './account-menu';
 import styles from './header.module.scss';
+import { useAppearanceSettings } from './use-appearance-settings';
+import { useOrganizationName } from './use-organization-name';
 
-export function Header() {
+export const Header = () => {
   const isHome = Boolean(useMatch('/'));
+  const { session } = useSession();
+  const appearance = useAppearanceSettings();
+  const organizationName = useOrganizationName(
+    session.status === 'authenticated'
+      ? session.user.organization_id
+      : undefined,
+  );
 
   return (
     <header
@@ -59,7 +69,22 @@ export function Header() {
         </div>
       )}
 
-      <AccountMenu />
+      {session.status === 'authenticated' && (
+        <AccountMenu
+          appearance={appearance}
+          organizationName={organizationName}
+        />
+      )}
+      {(session.status === 'anonymous' || session.status === 'unavailable') && (
+        <Typography
+          component={Link}
+          to="/#sign-in"
+          variant="inherit"
+          className={styles['header__sign-in']}
+        >
+          Войти
+        </Typography>
+      )}
     </header>
   );
-}
+};

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useOutletContext } from 'react-router';
 
 import { Button, Input, Typography } from '@/shared/ui';
@@ -7,65 +7,68 @@ import calendarUrl from '../assets/calendar.svg';
 import chevronUrl from '../assets/chevron.svg';
 import phoneUrl from '../assets/phone.svg';
 import plusUrl from '../assets/plus.svg';
-import type { Person } from './demo-people';
 import { HelpIllustration } from './help-illustration';
+import type { Person } from './people-api';
 import styles from './people-page.module.scss';
 import type { PeopleWorkspaceContext } from './people-workspace';
-import { getDocument } from './person-draft';
 
 const dateFormatter = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long' });
 
-function formatBirthDate(date: string) {
-  return date.split('-').reverse().join('.');
-}
+const formatBirthDate = (date: string) => date.split('-').reverse().join('.');
 
-export function PeoplePage() {
-  const { people } = useOutletContext<PeopleWorkspaceContext>();
-  const [city, setCity] = useState('');
-  const [birthDate, setBirthDate] = useState('');
-  const [cardType, setCardType] = useState('');
-  const [requests, setRequests] = useState('');
-  const [includeRelatives, setIncludeRelatives] = useState(true);
+export const PeoplePage = () => {
+  const {
+    createdNumber,
+    registry,
+    filters,
+    updateFilters,
+    page,
+    setPage,
+    reload,
+  } = useOutletContext<PeopleWorkspaceContext>();
+  const [cityInput, setCityInput] = useState(filters.city);
   const [selected, setSelected] = useState<Person | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
 
-  const cities = Array.from(
-    new Set(people.map((person) => person.city).filter(Boolean)),
-  ).sort((first, second) => first.localeCompare(second, 'ru'));
-  const filteredPeople = people.filter((person) => {
-    return (
-      (!city || person.city === city) &&
-      (!birthDate || person.birthDate === birthDate) &&
-      (!cardType || Boolean(person.child) === (cardType === 'child')) &&
-      (!requests || Boolean(person.openRequests) === (requests === 'open'))
-    );
-  });
+  const { city, birthDate, cardType, requests, includeRelatives } = filters;
+  const result = registry.status === 'ready' ? registry.data : undefined;
+  const pageCount = result
+    ? Math.max(1, Math.ceil(result.total / result.pageSize))
+    : 1;
+
+  useEffect(() => {
+    const value = cityInput.trim();
+    if (value === city) return;
+    const timer = window.setTimeout(() => updateFilters({ city: value }), 300);
+    return () => window.clearTimeout(timer);
+  }, [cityInput, city, updateFilters]);
 
   const openDialog = (person: Person) => {
     setSelected(person);
     dialog.current?.showModal();
   };
 
-  const filters = [
+  const filterControls = [
     {
       id: 'people-city',
       label: 'Город',
-      value: city,
-      onChange: setCity,
-      options: [['', 'Все города'], ...cities.map((name) => [name, name])],
+      value: cityInput,
+      onChange: setCityInput,
+      type: 'search',
+      placeholder: 'Все города',
     },
     {
       id: 'people-birth-date',
       label: 'Дата рождения',
       value: birthDate,
-      onChange: setBirthDate,
-      options: null,
+      onChange: (value: string) => updateFilters({ birthDate: value }),
+      type: 'date',
     },
     {
       id: 'people-card-type',
       label: 'Тип карточки',
       value: cardType,
-      onChange: setCardType,
+      onChange: (value: string) => updateFilters({ cardType: value }),
       options: [
         ['', 'Взрослые и дети'],
         ['adult', 'Взрослые'],
@@ -76,7 +79,7 @@ export function PeoplePage() {
       id: 'people-requests',
       label: 'Обращения',
       value: requests,
-      onChange: setRequests,
+      onChange: (value: string) => updateFilters({ requests: value }),
       options: [
         ['', 'Все карточки'],
         ['open', 'Есть открытые'],
@@ -165,222 +168,315 @@ export function PeoplePage() {
         className={styles['people-page__filters']}
         aria-label="Фильтры базы"
       >
-        {filters.map(({ id, label, value, onChange, options }) => (
-          <div className={styles['people-page__filter']} key={id}>
-            <Typography
-              component="label"
-              variant="inherit"
-              className={styles['people-page__filter-label']}
-              htmlFor={id}
-            >
-              {label}
-            </Typography>
-            {options ? (
-              <select
-                className={styles['people-page__filter-control']}
-                id={id}
-                value={value}
-                onChange={(event) => onChange(event.target.value)}
+        {filterControls.map(
+          ({ id, label, value, onChange, options, type, placeholder }) => (
+            <div className={styles['people-page__filter']} key={id}>
+              <Typography
+                component="label"
+                variant="inherit"
+                className={styles['people-page__filter-label']}
+                htmlFor={id}
               >
-                {options.map(([optionValue, optionLabel]) => (
-                  <option
-                    className={styles['people-page__filter-option']}
-                    key={optionValue}
-                    value={optionValue}
-                  >
-                    {optionLabel}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <Input
-                className={styles['people-page__filter-control']}
-                id={id}
-                type="date"
-                lang="ru"
-                value={value}
-                onChange={(event) => onChange(event.target.value)}
-              />
-            )}
-          </div>
-        ))}
+                {label}
+              </Typography>
+              {options ? (
+                <select
+                  className={styles['people-page__filter-control']}
+                  id={id}
+                  value={value}
+                  onChange={(event) => onChange(event.target.value)}
+                >
+                  {options.map(([optionValue, optionLabel]) => (
+                    <option
+                      className={styles['people-page__filter-option']}
+                      key={optionValue}
+                      value={optionValue}
+                    >
+                      {optionLabel}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <Input
+                  className={styles['people-page__filter-control']}
+                  id={id}
+                  type={type}
+                  placeholder={placeholder}
+                  value={value}
+                  onChange={(event) => onChange(event.target.value)}
+                />
+              )}
+            </div>
+          ),
+        )}
       </section>
 
-      <div className={styles['people-page__summary']}>
-        <Typography
-          component="span"
-          variant="inherit"
-          className={styles['people-page__count']}
-          aria-live="polite"
-        >
-          {filteredPeople.length} из {people.length} карточек
-        </Typography>
-        <label className={styles['people-page__relatives']}>
-          <input
-            className={styles['people-page__checkbox']}
-            type="checkbox"
-            checked={includeRelatives}
-            onChange={(event) => setIncludeRelatives(event.target.checked)}
-          />
+      <section
+        className={styles['people-page__results']}
+        aria-label="Результаты поиска"
+      >
+        <div className={styles['people-page__summary']}>
           <Typography
             component="span"
             variant="inherit"
-            className={styles['people-page__relatives-label']}
+            className={styles['people-page__count']}
+            aria-live="polite"
           >
-            Учитывать родственников и представителей
+            {result &&
+              `Карточек найдено: ${result.total} из ${result.totalCards ?? result.total}`}
           </Typography>
-        </label>
-      </div>
+          <div className={styles['people-page__relatives']}>
+            <Input
+              type="checkbox"
+              label="Учитывать родственников и представителей"
+              checked={includeRelatives}
+              onChange={(event) =>
+                updateFilters({ includeRelatives: event.target.checked })
+              }
+            />
+          </div>
+        </div>
 
-      <ul
-        className={styles['people-page__list']}
-        aria-label="Карточки подопечных"
-      >
-        {filteredPeople.map((person) => (
-          <li className={styles['people-page__item']} key={person.id}>
-            <Button
-              className={styles['people-page__row']}
-              variant="ghost"
-              size="none"
-              onClick={() => openDialog(person)}
+        {createdNumber && (
+          <Typography
+            role="status"
+            variant="inherit"
+            className={styles['people-page__empty']}
+          >
+            Карточка {createdNumber} создана.
+          </Typography>
+        )}
+        {registry.status === 'loading' && (
+          <Typography
+            role="status"
+            variant="inherit"
+            className={styles['people-page__empty']}
+          >
+            Загружаем карточки…
+          </Typography>
+        )}
+        {registry.status === 'error' && (
+          <div className={styles['people-page__feedback']}>
+            <Typography
+              role="alert"
+              variant="inherit"
+              className={styles['people-page__feedback-text']}
             >
-              <span className={styles['people-page__identity']}>
+              {registry.message}
+            </Typography>
+            {registry.retryable && (
+              <Button
+                variant="outline"
+                className={styles['people-page__feedback-button']}
+                onClick={reload}
+              >
                 <Typography
                   component="span"
                   variant="inherit"
-                  className={styles['people-page__avatar']}
-                  aria-hidden="true"
+                  className={styles['people-page__feedback-text']}
                 >
-                  {person.name
-                    .split(/\s+/)
-                    .slice(0, 2)
-                    .reverse()
-                    .map((part) => part[0])
-                    .join('')}
+                  Повторить
                 </Typography>
-                <span className={styles['people-page__details']}>
+              </Button>
+            )}
+          </div>
+        )}
+
+        <ul
+          className={styles['people-page__list']}
+          aria-label="Карточки подопечных"
+        >
+          {result?.items.map((person) => (
+            <li className={styles['people-page__item']} key={person.id}>
+              <Button
+                className={styles['people-page__row']}
+                variant="ghost"
+                size="none"
+                onClick={() => openDialog(person)}
+              >
+                <span className={styles['people-page__identity']}>
                   <Typography
                     component="span"
                     variant="inherit"
-                    className={styles['people-page__name']}
+                    className={styles['people-page__avatar']}
+                    aria-hidden="true"
                   >
-                    {person.name}
+                    {person.name
+                      .split(/\s+/)
+                      .slice(0, 2)
+                      .reverse()
+                      .map((part) => part[0])
+                      .join('')}
                   </Typography>
-                  <span className={styles['people-page__meta']}>
+                  <span className={styles['people-page__details']}>
                     <Typography
                       component="span"
                       variant="inherit"
-                      className={styles['people-page__reference']}
+                      className={styles['people-page__name']}
                     >
-                      {person.id}
+                      {person.name}
                     </Typography>
-                    {person.child && (
-                      <Typography
-                        component="span"
-                        variant="inherit"
-                        className={styles['people-page__child']}
-                      >
-                        Ребёнок
-                      </Typography>
-                    )}
-                  </span>
-                  <Typography
-                    component="time"
-                    variant="inherit"
-                    className={styles['people-page__meta']}
-                    dateTime={person.birthDate}
-                  >
-                    <img
-                      className={styles['people-page__meta-icon']}
-                      src={calendarUrl}
-                      alt=""
-                    />
-                    {formatBirthDate(person.birthDate)}
-                  </Typography>
-                  <Typography
-                    component="span"
-                    variant="inherit"
-                    className={styles['people-page__reference']}
-                  >
-                    {person.fund}
-                  </Typography>
-                </span>
-              </span>
-              <span className={styles['people-page__details']}>
-                <Typography
-                  component="span"
-                  variant="inherit"
-                  className={styles['people-page__value']}
-                >
-                  {person.city || 'Город не указан'}
-                </Typography>
-                {person.phone && (
-                  <Typography
-                    component="span"
-                    variant="inherit"
-                    className={styles['people-page__meta']}
-                  >
-                    <img
-                      className={styles['people-page__meta-icon']}
-                      src={phoneUrl}
-                      alt=""
-                    />
-                    {person.phone}
-                  </Typography>
-                )}
-              </span>
-              <span className={styles['people-page__details']}>
-                {includeRelatives &&
-                  (person.relative ? (
-                    <>
-                      <Typography
-                        component="span"
-                        variant="inherit"
-                        className={styles['people-page__value']}
-                      >
-                        {person.relative.name}
-                      </Typography>
+                    <span className={styles['people-page__meta']}>
                       <Typography
                         component="span"
                         variant="inherit"
                         className={styles['people-page__reference']}
                       >
-                        {person.relative.role}
+                        {person.number}
                       </Typography>
-                    </>
-                  ) : (
+                      {person.child && (
+                        <Typography
+                          component="span"
+                          variant="inherit"
+                          className={styles['people-page__child']}
+                        >
+                          Ребёнок
+                        </Typography>
+                      )}
+                    </span>
+                    <Typography
+                      component="time"
+                      variant="inherit"
+                      className={styles['people-page__meta']}
+                      dateTime={person.birthDate}
+                    >
+                      <img
+                        className={styles['people-page__meta-icon']}
+                        src={calendarUrl}
+                        alt=""
+                      />
+                      {formatBirthDate(person.birthDate)}
+                    </Typography>
                     <Typography
                       component="span"
                       variant="inherit"
                       className={styles['people-page__reference']}
                     >
-                      Связи не добавлены
+                      {person.fund}
                     </Typography>
-                  ))}
-              </span>
+                  </span>
+                </span>
+                <span className={styles['people-page__details']}>
+                  <Typography
+                    component="span"
+                    variant="inherit"
+                    className={styles['people-page__value']}
+                  >
+                    {person.city || 'Город не указан'}
+                  </Typography>
+                  {person.phone && (
+                    <Typography
+                      component="span"
+                      variant="inherit"
+                      className={styles['people-page__meta']}
+                    >
+                      <img
+                        className={styles['people-page__meta-icon']}
+                        src={phoneUrl}
+                        alt=""
+                      />
+                      {person.phone}
+                    </Typography>
+                  )}
+                </span>
+                <span className={styles['people-page__details']}>
+                  {includeRelatives &&
+                    (person.relative ? (
+                      <>
+                        <Typography
+                          component="span"
+                          variant="inherit"
+                          className={styles['people-page__value']}
+                        >
+                          {person.relative.name}
+                        </Typography>
+                        <Typography
+                          component="span"
+                          variant="inherit"
+                          className={styles['people-page__reference']}
+                        >
+                          {person.relative.role}
+                        </Typography>
+                      </>
+                    ) : (
+                      <Typography
+                        component="span"
+                        variant="inherit"
+                        className={styles['people-page__reference']}
+                      >
+                        Связи не добавлены
+                      </Typography>
+                    ))}
+                </span>
+                <Typography
+                  component="span"
+                  variant="inherit"
+                  className={styles['people-page__request-status']}
+                >
+                  {person.openRequests
+                    ? `Открытых: ${person.openRequests}`
+                    : 'Открытых нет'}
+                </Typography>
+                <img
+                  className={styles['people-page__row-arrow']}
+                  src={chevronUrl}
+                  alt=""
+                />
+              </Button>
+            </li>
+          ))}
+        </ul>
+        {result && result.items.length === 0 && (
+          <Typography
+            variant="inherit"
+            className={styles['people-page__empty']}
+          >
+            Карточки не найдены.
+          </Typography>
+        )}
+        {result && pageCount > 1 && (
+          <nav
+            className={styles['people-page__pagination']}
+            aria-label="Страницы списка подопечных"
+          >
+            <Button
+              variant="outline"
+              className={styles['people-page__feedback-button']}
+              disabled={page === 1}
+              onClick={() => setPage(page - 1)}
+            >
               <Typography
                 component="span"
                 variant="inherit"
-                className={styles['people-page__request-status']}
+                className={styles['people-page__feedback-text']}
               >
-                {person.openRequests
-                  ? `Открытых: ${person.openRequests}`
-                  : 'Открытых нет'}
+                Назад
               </Typography>
-              <img
-                className={styles['people-page__row-arrow']}
-                src={chevronUrl}
-                alt=""
-              />
             </Button>
-          </li>
-        ))}
-      </ul>
-      {filteredPeople.length === 0 && (
-        <Typography variant="inherit" className={styles['people-page__empty']}>
-          Карточки не найдены.
-        </Typography>
-      )}
+            <Typography
+              component="span"
+              variant="inherit"
+              className={styles['people-page__count']}
+            >
+              Страница {page} из {pageCount}
+            </Typography>
+            <Button
+              variant="outline"
+              className={styles['people-page__feedback-button']}
+              disabled={page >= pageCount}
+              onClick={() => setPage(page + 1)}
+            >
+              <Typography
+                component="span"
+                variant="inherit"
+                className={styles['people-page__feedback-text']}
+              >
+                Далее
+              </Typography>
+            </Button>
+          </nav>
+        )}
+      </section>
 
       <footer className={styles['people-page__footer']}>
         <Typography
@@ -418,7 +514,7 @@ export function PeoplePage() {
               variant="inherit"
               className={styles['people-page__dialog-description']}
             >
-              {selected.id} · {formatBirthDate(selected.birthDate)} ·{' '}
+              {selected.number} · {formatBirthDate(selected.birthDate)} ·{' '}
               {selected.city || 'Город не указан'}
             </Typography>
             <Typography
@@ -427,16 +523,6 @@ export function PeoplePage() {
             >
               {selected.fund}
             </Typography>
-            {selected.details && (
-              <Typography
-                variant="inherit"
-                className={styles['people-page__dialog-description']}
-              >
-                {getDocument(selected.details)} · Связи:{' '}
-                {selected.details.relatedIds.length} · Файлы:{' '}
-                {selected.details.files.length}
-              </Typography>
-            )}
           </div>
         )}
         <Button
@@ -444,9 +530,15 @@ export function PeoplePage() {
           variant="outline"
           onClick={() => dialog.current?.close()}
         >
-          Закрыть
+          <Typography
+            component="span"
+            variant="inherit"
+            className={styles['people-page__feedback-text']}
+          >
+            Закрыть
+          </Typography>
         </Button>
       </dialog>
     </div>
   );
-}
+};

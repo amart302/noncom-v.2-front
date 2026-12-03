@@ -272,13 +272,42 @@
   }
 
   &__attachment-name,
+  &__button-label,
+  &__duplicate,
   &__summary-value {
     overflow-wrap: anywhere;
   }
 
-  &__notice--match {
-    background: var(--person-secondary);
-    color: var(--person-secondary-text);
+  &__related-card,
+  &__duplicates {
+    display: grid;
+    gap: 12px;
+  }
+
+  &__related-card {
+    padding: 14px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+  }
+
+  &__duplicate,
+  &__error {
+    font-size: 13px;
+  }
+
+  &__error {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  &__attachment,
+  &__actions {
+    flex-wrap: wrap;
+  }
+
+  &__attachment &__control {
+    width: auto;
+    max-width: 100%;
   }
 
   &__preview {

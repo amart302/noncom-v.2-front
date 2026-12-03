@@ -8,3 +8,10 @@
   min-width: 0;
   padding: 32px var(--workspace-content-inset);
 }
+
+@media (width < 48rem) {
+  .workspace-layout {
+    --workspace-content-inset: var(--page-gutter);
+    flex-direction: column;
+  }
+}

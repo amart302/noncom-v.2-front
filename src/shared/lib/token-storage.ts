@@ -2,14 +2,22 @@ import Cookies from 'js-cookie';
 
 const TOKEN_KEY = 'token';
 
-export function getAccessToken() {
+export const getAccessToken = () => {
   return Cookies.get(TOKEN_KEY) || null;
-}
+};
 
-export function saveTokenStorage(token: string) {
-  Cookies.set(TOKEN_KEY, token, { expires: 30 });
-}
+export const saveTokenStorage = (token: string, expires: Date) => {
+  if (!token || !(expires.getTime() > Date.now())) {
+    throw new Error('Invalid authentication session');
+  }
 
-export function removeTokenFromStorage() {
+  Cookies.set(TOKEN_KEY, token, {
+    expires,
+    sameSite: 'lax',
+    secure: window.location.protocol === 'https:',
+  });
+};
+
+export const removeTokenFromStorage = () => {
   Cookies.remove(TOKEN_KEY);
-}
+};

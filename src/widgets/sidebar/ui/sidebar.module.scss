@@ -90,3 +90,19 @@
     transform: rotate(180deg);
   }
 }
+
+@media (width < 48rem) {
+  .sidebar {
+    width: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--border-subtle);
+
+    &__navigation {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    &--collapsed {
+      width: auto;
+    }
+  }
+}

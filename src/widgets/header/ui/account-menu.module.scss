@@ -1,11 +1,13 @@
 .account-menu {
+  --account-trigger-max-width: 224px;
   position: relative;
 
   &__trigger {
     display: flex;
     align-items: center;
     gap: 12px;
-    width: 224px;
+    width: max-content;
+    max-width: var(--account-trigger-max-width);
     padding: 8px 0 8px 8px;
     cursor: pointer;
   }
@@ -124,6 +126,11 @@
     text-align: left;
   }
 
+  &__logout-error {
+    font-size: 13px;
+    color: var(--text-primary);
+  }
+
   &__control {
     min-height: 44px;
     padding: 8px 12px;
@@ -164,6 +171,22 @@
   @media (prefers-reduced-motion: no-preference) {
     &[open] &__panel {
       animation: account-menu-enter 160ms ease-out;
+    }
+  }
+}
+
+@media (width < 48rem) {
+  .account-menu {
+    justify-self: end;
+    min-width: 0;
+    max-width: min(var(--account-trigger-max-width), 100%);
+
+    &__trigger {
+      max-width: 100%;
+    }
+
+    &__panel {
+      max-width: calc(100vw - var(--page-gutter) - var(--page-gutter));
     }
   }
 }
