@@ -8,7 +8,6 @@
   &__add-label,
   &__bar-title,
   &__count,
-  &__dialog-description,
   &__footer-label,
   &__footer-note,
   &__title,
@@ -305,39 +304,6 @@
     border-top: 1px solid var(--border-subtle);
   }
 
-  &__dialog {
-    position: fixed;
-    inset: 0;
-    width: min(440px, calc(100% - 32px));
-    max-height: calc(100% - 32px);
-    margin: auto;
-    padding: 24px;
-    overflow: auto;
-    border: 1px solid var(--border-subtle);
-    border-radius: 8px;
-    background: var(--menu-background);
-    color: var(--text-primary);
-  }
-
-  &__dialog::backdrop {
-    background: rgb(0 0 0 / 50%);
-  }
-
-  &__dialog-title {
-    margin-bottom: 16px;
-    font-size: 20px;
-    font-weight: 700;
-  }
-
-  &__dialog-details {
-    display: grid;
-    gap: 12px;
-  }
-
-  &__dialog-close {
-    justify-self: start;
-    margin-top: 12px;
-  }
 }
 
 @media (max-width: 1080px) {

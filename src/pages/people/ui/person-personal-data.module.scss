@@ -1,0 +1,89 @@
+.personal {
+  display: grid;
+  min-width: 0;
+  gap: 24px;
+  container-type: inline-size;
+
+  &__notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 4px;
+    background: var(--overview-appeal);
+  }
+
+  &__notice-icon {
+    width: 16px;
+    flex: none;
+    filter: url(#icon-muted);
+  }
+
+  &__notice-text {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  &__group {
+    display: grid;
+    gap: 12px;
+  }
+
+  &__title {
+    font-size: clamp(18px, 2vw, 24px);
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 24px;
+  }
+
+  &__field {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    padding-block: 14px;
+    border-bottom: 1px solid var(--overview-line);
+    overflow-wrap: anywhere;
+  }
+
+  &__label {
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+
+  &__value {
+    font-size: 14px;
+  }
+}
+
+@container (width >= 480px) {
+  .personal__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.personal {
+  &__history {
+    justify-self: start;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    color: var(--theme-accent);
+
+    &:hover .personal__history-label {
+      text-decoration: underline;
+    }
+  }
+
+  &__history-icon {
+    width: 18px;
+    flex: none;
+    filter: url(#icon-muted);
+  }
+
+  &__history-label {
+    font-size: 15px;
+  }
+}

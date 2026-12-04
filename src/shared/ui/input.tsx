@@ -2,10 +2,17 @@ import { type ComponentProps, useId } from 'react';
 
 import { Typography } from './typography';
 
-type InputProps = ComponentProps<'input'> & {
+type FieldProps = {
   label?: string;
   error?: string;
+  className?: string;
 };
+
+type InputProps = FieldProps &
+  (
+    | ({ as?: 'input' } & ComponentProps<'input'>)
+    | ({ as: 'textarea' } & ComponentProps<'textarea'>)
+  );
 
 export const Input = ({
   id,
@@ -23,7 +30,7 @@ export const Input = ({
     .filter(Boolean)
     .join(' ');
 
-  const isCheckbox = props.type === 'checkbox';
+  const isCheckbox = props.as !== 'textarea' && props.type === 'checkbox';
   const classes = [
     'disabled:opacity-50',
     isCheckbox
@@ -35,15 +42,20 @@ export const Input = ({
     .filter(Boolean)
     .join(' ');
 
-  const input = (
-    <input
-      {...props}
-      id={inputId}
-      className={classes}
-      aria-invalid={error ? true : invalid}
-      aria-describedby={descriptionIds || undefined}
-    />
-  );
+  const fieldAttributes = {
+    id: inputId,
+    className: classes,
+    'aria-invalid': error ? true : invalid,
+    'aria-describedby': descriptionIds || undefined,
+  };
+  const input = (() => {
+    if (props.as === 'textarea') {
+      const { as: Tag, ...field } = props;
+      return <Tag {...field} {...fieldAttributes} />;
+    }
+    const { as: Tag = 'input', ...field } = props;
+    return <Tag {...field} {...fieldAttributes} />;
+  })();
 
   if (props.hidden === true && !label && !error) return input;
 

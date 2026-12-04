@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link, useOutletContext } from 'react-router';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useOutletContext } from 'react-router';
 
 import { Button, Input, Typography } from '@/shared/ui';
 
-import type { Person } from '../api/people-api';
 import calendarUrl from '../assets/calendar.svg';
 import chevronUrl from '../assets/chevron.svg';
 import phoneUrl from '../assets/phone.svg';
@@ -26,10 +25,11 @@ export const PeoplePage = () => {
     setPage,
     reload,
   } = useOutletContext<PeopleWorkspaceContext>();
+  const navigationState = useLocation().state as {
+    archivedNumber?: string;
+  } | null;
+  const archivedNumber = navigationState?.archivedNumber;
   const [cityInput, setCityInput] = useState(filters.city);
-  const [selected, setSelected] = useState<Person | null>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
-
   const { city, birthDate, cardType, requests, includeRelatives } = filters;
   const result = registry.status === 'ready' ? registry.data : undefined;
   const pageCount = result
@@ -42,11 +42,6 @@ export const PeoplePage = () => {
     const timer = window.setTimeout(() => updateFilters({ city: value }), 300);
     return () => window.clearTimeout(timer);
   }, [cityInput, city, updateFilters]);
-
-  const openDialog = (person: Person) => {
-    setSelected(person);
-    dialog.current?.showModal();
-  };
 
   const filterControls = [
     {
@@ -237,6 +232,15 @@ export const PeoplePage = () => {
           </div>
         </div>
 
+        {archivedNumber && (
+          <Typography
+            role="status"
+            variant="inherit"
+            className={styles['people-page__empty']}
+          >
+            Карточка {archivedNumber} перемещена в архив.
+          </Typography>
+        )}
         {createdNumber && (
           <Typography
             role="status"
@@ -288,11 +292,9 @@ export const PeoplePage = () => {
         >
           {result?.items.map((person) => (
             <li className={styles['people-page__item']} key={person.id}>
-              <Button
+              <Link
                 className={styles['people-page__row']}
-                variant="ghost"
-                size="none"
-                onClick={() => openDialog(person)}
+                to={`/#people/${person.id}`}
               >
                 <span className={styles['people-page__identity']}>
                   <Typography
@@ -422,7 +424,7 @@ export const PeoplePage = () => {
                   src={chevronUrl}
                   alt=""
                 />
-              </Button>
+              </Link>
             </li>
           ))}
         </ul>
@@ -494,51 +496,6 @@ export const PeoplePage = () => {
           Изменения хранятся в реестре
         </Typography>
       </footer>
-
-      <dialog
-        className={styles['people-page__dialog']}
-        ref={dialog}
-        aria-labelledby="people-dialog-title"
-      >
-        <Typography
-          component="h2"
-          variant="inherit"
-          className={styles['people-page__dialog-title']}
-          id="people-dialog-title"
-        >
-          {selected?.name}
-        </Typography>
-        {selected && (
-          <div className={styles['people-page__dialog-details']}>
-            <Typography
-              variant="inherit"
-              className={styles['people-page__dialog-description']}
-            >
-              {selected.number} · {formatBirthDate(selected.birthDate)} ·{' '}
-              {selected.city || 'Город не указан'}
-            </Typography>
-            <Typography
-              variant="inherit"
-              className={styles['people-page__dialog-description']}
-            >
-              {selected.fund}
-            </Typography>
-          </div>
-        )}
-        <Button
-          className={styles['people-page__dialog-close']}
-          variant="outline"
-          onClick={() => dialog.current?.close()}
-        >
-          <Typography
-            component="span"
-            variant="inherit"
-            className={styles['people-page__feedback-text']}
-          >
-            Закрыть
-          </Typography>
-        </Button>
-      </dialog>
     </div>
   );
 };

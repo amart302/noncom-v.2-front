@@ -2,7 +2,12 @@ import { Route, Routes, useLocation } from 'react-router';
 
 import { RequireSession } from '@/features/auth';
 import { HomePage } from '@/pages/home';
-import { NewPersonPage, PeoplePage, PeopleWorkspace } from '@/pages/people';
+import {
+  NewPersonPage,
+  PeoplePage,
+  PeopleWorkspace,
+  PersonOverviewPage,
+} from '@/pages/people';
 import { SignInPage } from '@/pages/sign-in';
 import { SignUpPage } from '@/pages/sign-up';
 import { Typography } from '@/shared/ui';
@@ -34,6 +39,7 @@ const App = () => {
             <Route path="people" element={<PeopleWorkspace />}>
               <Route index element={<PeoplePage />} />
               <Route path="new" element={<NewPersonPage />} />
+              <Route path=":personId" element={<PersonOverviewPage />} />
             </Route>
 
             <Route
