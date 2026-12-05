@@ -20,6 +20,7 @@ export type RegistryFilters = {
   requests: string;
   includeRelatives: boolean;
   sort?: 'recent';
+  query?: string;
 };
 
 type RegistryResponse = {
@@ -69,6 +70,7 @@ export const getPeopleRegistry = async (
     params: {
       organization_id: organizationId,
       page,
+      q: filters.query || undefined,
       city: filters.city || undefined,
       dob: filters.birthDate || undefined,
       person_type: filters.cardType || undefined,

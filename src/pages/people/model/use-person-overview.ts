@@ -2,6 +2,7 @@ import { isAxiosError } from 'axios';
 import { useEffect, useState } from 'react';
 
 import {
+  type Appeal,
   getPersonOverview,
   type PersonOverview,
 } from '../api/person-overview-api';
@@ -44,5 +45,40 @@ export const usePersonOverview = (id: string, organizationId: number) => {
     setAttempt((current) => current + 1);
   };
 
-  return { state, retry };
+  const replaceCard = (
+    card: PersonOverview['card'],
+    relatives?: PersonOverview['relatives'],
+  ) => {
+    setState((current) =>
+      current.status === 'ready'
+        ? {
+            status: 'ready',
+            data: {
+              ...current.data,
+              card,
+              relatives: relatives ?? current.data.relatives,
+            },
+          }
+        : current,
+    );
+  };
+
+  const replaceAppeal = (appeal: Appeal) => {
+    setState((current) => {
+      if (current.status !== 'ready') return current;
+      const { latestOpen, recentHelp } = current.data;
+      return {
+        status: 'ready',
+        data: {
+          ...current.data,
+          latestOpen: latestOpen?.id === appeal.id ? appeal : latestOpen,
+          recentHelp: recentHelp.map((item) =>
+            item.id === appeal.id ? appeal : item,
+          ),
+        },
+      };
+    });
+  };
+
+  return { state, retry, replaceCard, replaceAppeal };
 };

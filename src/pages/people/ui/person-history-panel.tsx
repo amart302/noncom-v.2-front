@@ -24,6 +24,8 @@ const actionLabels = new Map([
   ['appeal_helped', 'Отмечено оказание помощи'],
   ['file_attached', 'Прикреплён файл'],
   ['fundraiser_created', 'Добавлен сбор'],
+  ['conversation_added', 'Добавлена запись в журнал общения'],
+  ['work_plan_updated', 'Изменён следующий шаг по обращению'],
 ]);
 
 export const PersonHistoryPanel = ({
@@ -61,7 +63,10 @@ export const PersonHistoryPanel = ({
   };
 
   return (
-    <div className={styles.drawer__body}>
+    <div className={styles.audit__body}>
+      <Typography component="h2" variant="h3" className={styles.audit__action}>
+        Кто и что изменил
+      </Typography>
       {result === 'error' ? (
         <>
           <Typography

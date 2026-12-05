@@ -1,12 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router';
 
 import { Button, Typography } from '@/shared/ui';
 
 import {
   type Appeal,
+  type AppealFundraiser,
   getPersonAccess,
+  getWorkPlan,
+  type PersonOverview as OverviewData,
   type Relative,
+  type WorkPlan,
 } from '../api/person-overview-api';
 import arrowUrl from '../assets/arrow.svg';
 import calendarUrl from '../assets/calendar.svg';
@@ -27,16 +31,20 @@ import { relationLabels } from '../model/person-draft';
 import { maskPhone } from '../model/person-phone';
 import { usePersonOverview } from '../model/use-person-overview';
 import type { PeopleWorkspaceContext } from './people-workspace';
+import { PersonConversations, PersonWorkPlanForm } from './person-activity';
+import { NewAppealFundraiser } from './person-appeal-fundraiser';
 import {
   AppealDetails,
   AppealRows,
-  NewAppeal,
+  PersonAppealForm,
   PersonAppeals,
 } from './person-appeals';
 import { PersonArchiveForm } from './person-archive-form';
+import { PersonEditForm } from './person-edit-form';
 import { PersonHistoryPanel } from './person-history-panel';
 import styles from './person-overview-page.module.scss';
 import { PersonPersonalData } from './person-personal-data';
+import { PersonRelationsForm } from './person-relations-form';
 
 const pageDate = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long' });
 const nameParts = (name: string) =>
@@ -62,20 +70,46 @@ const tabs = [
   'Документы для печати',
   'Сборы',
   'История изменений',
-];
+] as const;
+const sections = tabs.filter(
+  (tab) => tab !== 'Файлы' && tab !== 'Документы для печати' && tab !== 'Сборы',
+);
+type Section = (typeof sections)[number];
+
+type AppealDrawer = {
+  kind: 'appeal';
+  appeal: Appeal;
+  fromList?: boolean;
+  createdFundraiser?: AppealFundraiser;
+};
 
 type DrawerSelection =
   | { kind: 'relative'; relative: Relative }
-  | { kind: 'appeal'; appeal: Appeal; fromList?: boolean }
-  | { kind: 'appeals' | 'new-appeal' | 'history' | 'archive' };
+  | AppealDrawer
+  | {
+      kind: 'appeal-edit' | 'appeal-fundraiser' | 'appeal-report';
+      parent: AppealDrawer;
+    }
+  | { kind: 'edit'; card: OverviewData['card'] }
+  | {
+      kind: 'work-plan';
+      appealId: string;
+      plan: WorkPlan;
+      parent?: AppealDrawer;
+    }
+  | { kind: 'relations' | 'new-appeal' | 'archive' };
 
 const drawerTitles: Record<DrawerSelection['kind'], string> = {
   relative: 'Связанная карточка',
   appeal: 'Обращение',
-  appeals: 'Обращения',
-  history: 'История изменений',
+  'appeal-edit': 'Редактирование обращения',
+  'appeal-fundraiser': 'Создание сбора',
+  'appeal-report': 'Отчёты',
+  relations: 'Семейные связи',
+  edit: 'Редактирование карточки',
+  'work-plan': 'Настроить работу',
   archive: 'Удаление карточки',
-  'new-appeal': 'Добавить обращение',
+  'new-appeal': 'Новое обращение',
 };
 
 const ConnectionBadge = () => (
@@ -83,6 +117,48 @@ const ConnectionBadge = () => (
     <img className={styles.badge__icon} src={checkUrl} alt="" />
     Связь подтверждена сотрудником
   </Typography>
+);
+
+const RelativeCard = ({
+  relative,
+  onClick,
+}: {
+  relative: Relative;
+  onClick: () => void;
+}) => (
+  <Button
+    variant="ghost"
+    size="none"
+    className={styles.family__card}
+    onClick={onClick}
+  >
+    <Typography
+      component="span"
+      variant="inherit"
+      aria-hidden="true"
+      className={styles.family__avatar}
+    >
+      {initials(relative.name)}
+    </Typography>
+    <span className={styles.family__copy}>
+      <Typography
+        component="span"
+        variant="inherit"
+        className={styles.family__name}
+      >
+        {shortName(relative.name)}
+      </Typography>
+      <Typography
+        component="span"
+        variant="inherit"
+        className={styles.family__relation}
+      >
+        {relationName(relative.relation)}
+      </Typography>
+      <ConnectionBadge />
+    </span>
+    <img className={styles.family__chevron} src={chevronUrl} alt="" />
+  </Button>
 );
 
 const LoadError = ({
@@ -244,7 +320,10 @@ const PersonOverview = ({
   id: string;
   organizationId: number;
 }) => {
-  const { state, retry } = usePersonOverview(id, organizationId);
+  const { state, retry, replaceCard, replaceAppeal } = usePersonOverview(
+    id,
+    organizationId,
+  );
   const { reload } = useOutletContext<PeopleWorkspaceContext>();
   const navigate = useNavigate();
   const [access, setAccess] = useState<'admin' | 'employee' | 'error'>();
@@ -266,31 +345,97 @@ const PersonOverview = ({
   const [selected, setSelected] = useState<DrawerSelection>();
   const [appealCreated, setAppealCreated] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
-  const [activeSection, setActiveSection] = useState('Обзор');
-  const familyHeading = useRef<HTMLDivElement>(null);
-  const focusFamilyOnMount = useRef(false);
-  const showFamily = () => {
-    if (familyHeading.current) {
-      familyHeading.current.focus();
-    } else {
-      focusFamilyOnMount.current = true;
-      setActiveSection('Обзор');
-    }
-  };
+  const [activeSection, setActiveSection] = useState<Section>('Обзор');
+  const tabList = useRef<HTMLDivElement>(null);
+  const [relationsBusy, setRelationsBusy] = useState(false);
+  const [appealBusy, setAppealBusy] = useState(false);
+  const [appealsRevision, setAppealsRevision] = useState(0);
+  const drawerBusy = archiveBusy || relationsBusy || appealBusy;
   const data = state.status === 'ready' ? state.data : undefined;
   const profile = data?.card.profile;
   const currentAppeal = data?.latestOpen;
+  const appealId = currentAppeal?.id;
+  const [workPlan, setWorkPlan] = useState<{
+    appealId: string;
+    result: WorkPlan | 'error';
+  }>();
+  const [planAttempt, setPlanAttempt] = useState(0);
+  const currentPlan =
+    workPlan?.appealId === appealId ? workPlan?.result : undefined;
+
+  useEffect(() => {
+    if (!appealId) return;
+    const request = new AbortController();
+    void getWorkPlan(id, appealId, organizationId, request.signal).then(
+      (result) => {
+        if (!request.signal.aborted) setWorkPlan({ appealId, result });
+      },
+      () => {
+        if (!request.signal.aborted) setWorkPlan({ appealId, result: 'error' });
+      },
+    );
+    return () => request.abort();
+  }, [id, appealId, organizationId, planAttempt]);
+
+  const reloadWorkPlan = () => {
+    setWorkPlan(undefined);
+    setPlanAttempt((current) => current + 1);
+  };
+
+  const selectTab = (section: Section) => {
+    setActiveSection(section);
+    tabList.current
+      ?.querySelectorAll<HTMLButtonElement>('[role="tab"]')
+      [sections.indexOf(section)]?.focus();
+  };
+
+  const moveTab = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    let destination: number;
+    switch (event.key) {
+      case 'ArrowLeft':
+        destination = (index + sections.length - 1) % sections.length;
+        break;
+      case 'ArrowRight':
+        destination = (index + 1) % sections.length;
+        break;
+      case 'Home':
+        destination = 0;
+        break;
+      case 'End':
+        destination = sections.length - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    selectTab(sections[destination]);
+  };
 
   const openDrawer = (selection: DrawerSelection) => {
     setSelected(selection);
     if (dialog.current?.open) {
+      dialog.current.scrollTop = 0;
       dialog.current.querySelector('button')?.focus();
     } else {
       dialog.current?.showModal();
     }
   };
 
-  const closeDrawer = () => dialog.current?.close();
+  const closeDrawer = () => {
+    const panel = dialog.current;
+    if (!panel?.open || panel.hasAttribute('data-closing')) return;
+    if (!panel.classList.contains(styles['drawer--animated'])) {
+      panel.close();
+      return;
+    }
+    panel.setAttribute('data-closing', '');
+    void Promise.allSettled(
+      panel.getAnimations().map(({ finished }) => finished),
+    ).then(() => {
+      if (panel.open) panel.close();
+      panel.removeAttribute('data-closing');
+    });
+  };
   const refreshCard = () => {
     closeDrawer();
     retry();
@@ -312,7 +457,7 @@ const PersonOverview = ({
   };
 
   return (
-    <div className={`${styles.overview} route-enter`}>
+    <div className={styles.overview}>
       <div className={styles.overview__bar}>
         <nav
           className={styles.overview__breadcrumbs}
@@ -467,8 +612,16 @@ const PersonOverview = ({
                     key={label}
                     variant="ghost"
                     size="none"
-                    disabled={index !== 0}
-                    onClick={() => openDrawer({ kind: 'new-appeal' })}
+                    disabled={
+                      index !== 0 && !Number.isSafeInteger(data.card.version)
+                    }
+                    onClick={() =>
+                      openDrawer(
+                        index === 0
+                          ? { kind: 'new-appeal' }
+                          : { kind: 'edit', card: data.card },
+                      )
+                    }
                     className={`${styles.overview__action} ${index === 0 ? styles['overview__action--primary'] : ''}`}
                   >
                     <img className={styles.overview__icon} src={icon} alt="" />
@@ -483,33 +636,34 @@ const PersonOverview = ({
                 ))}
               </div>
             </div>
-            <nav
-              className={styles.overview__tabs}
+            <div
+              ref={tabList}
+              role="tablist"
               aria-label="Разделы карточки"
+              className={styles.overview__tabs}
             >
               {tabs.map((tab) => {
-                const switchesSection =
-                  tab === 'Обзор' || tab === 'Личные данные';
-                const opensDrawer =
-                  tab === 'Обращения' || tab === 'История изменений';
+                const section = sections.find((item) => item === tab);
+                const index = section ? sections.indexOf(section) : -1;
                 const active = tab === activeSection;
                 return (
                   <Button
                     key={tab}
                     variant="ghost"
                     size="none"
-                    disabled={
-                      !switchesSection && !opensDrawer && tab !== 'Родственники'
-                    }
-                    aria-pressed={switchesSection ? active : undefined}
+                    disabled={!section}
+                    role={section ? 'tab' : undefined}
+                    id={section ? `person-tab-${index}` : undefined}
+                    aria-controls={section ? 'person-tab-panel' : undefined}
+                    aria-selected={section ? active : undefined}
+                    tabIndex={active ? 0 : -1}
                     className={`${styles.overview__tab} ${active ? styles['overview__tab--active'] : ''}`}
-                    onClick={() => {
-                      if (switchesSection) setActiveSection(tab);
-                      if (tab === 'Обращения') openDrawer({ kind: 'appeals' });
-                      if (tab === 'История изменений')
-                        openDrawer({ kind: 'history' });
-                      if (tab === 'Родственники') showFamily();
-                    }}
+                    onKeyDown={
+                      section ? (event) => moveTab(event, index) : undefined
+                    }
+                    onClick={
+                      section ? () => setActiveSection(section) : undefined
+                    }
                   >
                     <Typography
                       component="span"
@@ -521,7 +675,7 @@ const PersonOverview = ({
                   </Button>
                 );
               })}
-            </nav>
+            </div>
             {appealCreated && (
               <Typography
                 role="status"
@@ -531,161 +685,84 @@ const PersonOverview = ({
                 Обращение добавлено.
               </Typography>
             )}
-            {activeSection === 'Личные данные' ? (
-              <PersonPersonalData
-                profile={data.card.profile}
-                onOpenHistory={() => openDrawer({ kind: 'history' })}
-              />
-            ) : (
-              <>
+            <section
+              id="person-tab-panel"
+              role="tabpanel"
+              aria-labelledby={`person-tab-${sections.indexOf(activeSection)}`}
+              tabIndex={0}
+              className={styles['overview__tab-panel']}
+            >
+              {activeSection === 'История изменений' ? (
+                <PersonHistoryPanel
+                  personId={id}
+                  organizationId={organizationId}
+                />
+              ) : activeSection === 'Личные данные' ? (
+                <PersonPersonalData
+                  profile={data.card.profile}
+                  onOpenHistory={() => selectTab('История изменений')}
+                />
+              ) : activeSection === 'Родственники' ? (
                 <section
-                  className={styles.overview__current}
-                  aria-labelledby="person-current-appeal"
+                  className={styles.relatives}
+                  aria-labelledby="person-relatives-title"
                 >
-                  <img
-                    className={styles['overview__current-icon']}
-                    src={heartUrl}
-                    alt=""
-                  />
-                  <div className={styles['overview__current-copy']}>
-                    <Typography
-                      component="h2"
-                      id="person-current-appeal"
-                      variant="inherit"
-                      className={styles['overview__current-label']}
-                    >
-                      Текущее обращение
-                    </Typography>
-                    <Typography
-                      variant="inherit"
-                      className={styles['overview__current-title']}
-                    >
-                      {data.latestOpen?.title ?? 'Открытых обращений нет'}
-                    </Typography>
-                  </div>
-                  {currentAppeal && (
-                    <Button
-                      variant="ghost"
-                      size="none"
-                      className={styles['overview__current-side']}
-                      onClick={() =>
-                        openDrawer({ kind: 'appeal', appeal: currentAppeal })
-                      }
-                    >
-                      <Typography
-                        component="span"
-                        variant="inherit"
-                        className={styles['overview__current-meta']}
-                      >
-                        {currentAppeal.number}
-                        <br className={styles.overview__break} />
-                        от {displayDate(currentAppeal.createdAt)}
-                      </Typography>
-                      <img
-                        className={styles['overview__current-arrow']}
-                        src={arrowUrl}
-                        alt=""
-                      />
-                    </Button>
-                  )}
-                </section>
-                <section
-                  className={styles.family}
-                  aria-labelledby="person-family-title"
-                >
-                  <div
-                    tabIndex={-1}
-                    ref={(element) => {
-                      familyHeading.current = element;
-                      if (element && focusFamilyOnMount.current) {
-                        focusFamilyOnMount.current = false;
-                        element.focus();
-                      }
-                    }}
-                    className={styles.family__heading}
-                  >
+                  <div className={styles['overview__section-heading']}>
                     <Typography
                       component="h2"
                       variant="h2"
+                      id="person-relatives-title"
                       className={styles.family__title}
-                      id="person-family-title"
                     >
-                      Семья и связи
+                      Подтверждённые связи
                     </Typography>
+                    <Button
+                      variant="ghost"
+                      size="none"
+                      disabled={
+                        !Number.isSafeInteger(data.card.version) ||
+                        data.card.version < 1
+                      }
+                      className={styles.overview__action}
+                      onClick={() => openDrawer({ kind: 'relations' })}
+                    >
+                      <img
+                        className={styles.overview__icon}
+                        src={editUrl}
+                        alt=""
+                      />
+                      <Typography
+                        component="span"
+                        variant="inherit"
+                        className={styles['overview__action-label']}
+                      >
+                        Изменить связи
+                      </Typography>
+                    </Button>
                   </div>
+                  <Typography
+                    variant="inherit"
+                    className={styles.family__relation}
+                  >
+                    Родство подтверждает сотрудник. Совпадение фамилии или
+                    телефона требует проверки.
+                  </Typography>
                   {data.relatives.length ? (
-                    <div className={styles.family__tree}>
-                      <div className={styles.family__root}>
-                        <span className={styles['family__root-avatar']}>
-                          <img
-                            className={styles['family__person-icon']}
-                            src={personUrl}
-                            alt=""
+                    <ul className={styles.relatives__list}>
+                      {data.relatives.map((relative) => (
+                        <li
+                          key={relative.id}
+                          className={styles.relatives__item}
+                        >
+                          <RelativeCard
+                            relative={relative}
+                            onClick={() =>
+                              openDrawer({ kind: 'relative', relative })
+                            }
                           />
-                        </span>
-                        <span className={styles.family__copy}>
-                          <Typography
-                            component="span"
-                            variant="inherit"
-                            className={styles.family__name}
-                          >
-                            {shortName(profile.name)}
-                          </Typography>
-                          <Typography
-                            component="span"
-                            variant="inherit"
-                            className={styles.family__relation}
-                          >
-                            {data.card.number}
-                          </Typography>
-                        </span>
-                      </div>
-                      <ul className={styles.family__list}>
-                        {data.relatives.map((relative) => (
-                          <li key={relative.id} className={styles.family__item}>
-                            <Button
-                              variant="ghost"
-                              size="none"
-                              className={styles.family__card}
-                              onClick={() => {
-                                openDrawer({ kind: 'relative', relative });
-                              }}
-                            >
-                              <Typography
-                                component="span"
-                                variant="inherit"
-                                aria-hidden="true"
-                                className={styles.family__avatar}
-                              >
-                                {initials(relative.name)}
-                              </Typography>
-                              <span className={styles.family__copy}>
-                                <Typography
-                                  component="span"
-                                  variant="inherit"
-                                  className={styles.family__name}
-                                >
-                                  {shortName(relative.name)}
-                                </Typography>
-                                <Typography
-                                  component="span"
-                                  variant="inherit"
-                                  className={styles.family__relation}
-                                >
-                                  {relationName(relative.relation)}
-                                </Typography>
-                                <ConnectionBadge />
-                              </span>
-                              <img
-                                className={styles.family__chevron}
-                                src={chevronUrl}
-                                alt=""
-                              />
-                            </Button>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+                        </li>
+                      ))}
+                    </ul>
                   ) : (
                     <Typography
                       variant="inherit"
@@ -695,24 +772,47 @@ const PersonOverview = ({
                     </Typography>
                   )}
                 </section>
-                <section
-                  className={styles.overview__next}
-                  aria-labelledby="person-next-step"
-                >
-                  <div className={styles['overview__section-heading']}>
-                    <Typography
-                      component="h2"
-                      id="person-next-step"
-                      variant="h2"
-                      className={styles['overview__next-title']}
-                    >
-                      Следующий шаг
-                    </Typography>
+              ) : activeSection === 'Обращения' ? (
+                <PersonAppeals
+                  personId={id}
+                  organizationId={organizationId}
+                  revision={appealsRevision}
+                  onSelect={(appeal) =>
+                    openDrawer({ kind: 'appeal', appeal, fromList: true })
+                  }
+                />
+              ) : (
+                <>
+                  <section
+                    className={styles.overview__current}
+                    aria-labelledby="person-current-appeal"
+                  >
+                    <img
+                      className={styles['overview__current-icon']}
+                      src={heartUrl}
+                      alt=""
+                    />
+                    <div className={styles['overview__current-copy']}>
+                      <Typography
+                        component="h2"
+                        id="person-current-appeal"
+                        variant="inherit"
+                        className={styles['overview__current-label']}
+                      >
+                        Текущее обращение
+                      </Typography>
+                      <Typography
+                        variant="inherit"
+                        className={styles['overview__current-title']}
+                      >
+                        {data.latestOpen?.title ?? 'Открытых обращений нет'}
+                      </Typography>
+                    </div>
                     {currentAppeal && (
                       <Button
                         variant="ghost"
                         size="none"
-                        className={styles.appeals__link}
+                        className={styles['overview__current-side']}
                         onClick={() =>
                           openDrawer({ kind: 'appeal', appeal: currentAppeal })
                         }
@@ -720,9 +820,191 @@ const PersonOverview = ({
                         <Typography
                           component="span"
                           variant="inherit"
+                          className={styles['overview__current-meta']}
+                        >
+                          {currentAppeal.number}
+                          <br className={styles.overview__break} />
+                          от {displayDate(currentAppeal.createdAt)}
+                        </Typography>
+                        <img
+                          className={styles['overview__current-arrow']}
+                          src={arrowUrl}
+                          alt=""
+                        />
+                      </Button>
+                    )}
+                  </section>
+                  <section
+                    className={styles.family}
+                    aria-labelledby="person-family-title"
+                  >
+                    <div className={styles.family__heading}>
+                      <Typography
+                        component="h2"
+                        variant="h2"
+                        className={styles.family__title}
+                        id="person-family-title"
+                      >
+                        Семья и связи
+                      </Typography>
+                    </div>
+                    {data.relatives.length ? (
+                      <div className={styles.family__tree}>
+                        <div className={styles.family__root}>
+                          <span className={styles['family__root-avatar']}>
+                            <img
+                              className={styles['family__person-icon']}
+                              src={personUrl}
+                              alt=""
+                            />
+                          </span>
+                          <span className={styles.family__copy}>
+                            <Typography
+                              component="span"
+                              variant="inherit"
+                              className={styles.family__name}
+                            >
+                              {shortName(profile.name)}
+                            </Typography>
+                            <Typography
+                              component="span"
+                              variant="inherit"
+                              className={styles.family__relation}
+                            >
+                              {data.card.number}
+                            </Typography>
+                          </span>
+                        </div>
+                        <ul className={styles.family__list}>
+                          {data.relatives.map((relative) => (
+                            <li
+                              key={relative.id}
+                              className={styles.family__item}
+                            >
+                              <RelativeCard
+                                relative={relative}
+                                onClick={() =>
+                                  openDrawer({ kind: 'relative', relative })
+                                }
+                              />
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : (
+                      <Typography
+                        variant="inherit"
+                        className={styles.family__relation}
+                      >
+                        Связанных карточек пока нет.
+                      </Typography>
+                    )}
+                  </section>
+                  <section
+                    className={styles.overview__next}
+                    aria-labelledby="person-next-step"
+                  >
+                    <div className={styles['overview__section-heading']}>
+                      <Typography
+                        component="h2"
+                        id="person-next-step"
+                        variant="h2"
+                        className={styles['overview__next-title']}
+                      >
+                        Следующий шаг
+                      </Typography>
+                      {appealId && currentPlan && currentPlan !== 'error' && (
+                        <Button
+                          variant="ghost"
+                          size="none"
+                          className={styles.appeals__link}
+                          onClick={() =>
+                            openDrawer({
+                              kind: 'work-plan',
+                              appealId,
+                              plan: currentPlan,
+                            })
+                          }
+                        >
+                          <Typography
+                            component="span"
+                            variant="inherit"
+                            className={styles['appeals__button-label']}
+                          >
+                            Настроить работу
+                          </Typography>
+                          <img
+                            className={styles.appeals__chevron}
+                            src={arrowUrl}
+                            alt=""
+                          />
+                        </Button>
+                      )}
+                    </div>
+                    {currentPlan === 'error' ? (
+                      <LoadError
+                        message="Не удалось загрузить план работы."
+                        retry={reloadWorkPlan}
+                      />
+                    ) : currentPlan?.version ? (
+                      <>
+                        <Typography
+                          variant="inherit"
+                          className={styles.audit__action}
+                        >
+                          {currentPlan.nextStep}
+                        </Typography>
+                        <Typography
+                          variant="inherit"
+                          className={styles['overview__next-copy']}
+                        >
+                          {currentPlan.assignee}
+                          {currentPlan.due &&
+                            ` · до ${displayDate(currentPlan.due)}`}
+                        </Typography>
+                      </>
+                    ) : (
+                      <Typography
+                        variant="inherit"
+                        className={styles['overview__next-copy']}
+                      >
+                        {currentPlan
+                          ? 'Назначьте ответственного и укажите ближайшее действие.'
+                          : currentAppeal
+                            ? 'Загружаем план работы…'
+                            : 'Сейчас открытых обращений нет. При необходимости добавьте новое.'}
+                      </Typography>
+                    )}
+                  </section>
+                  <PersonConversations
+                    personId={id}
+                    organizationId={organizationId}
+                  />
+                  <section
+                    className={styles.appealHistory}
+                    aria-labelledby="person-help-history"
+                  >
+                    <div className={styles['overview__section-heading']}>
+                      <Typography
+                        component="h2"
+                        id="person-help-history"
+                        variant="h2"
+                        className={styles['overview__next-title']}
+                      >
+                        История помощи
+                      </Typography>
+                      <Button
+                        variant="ghost"
+                        size="none"
+                        className={styles.appeals__link}
+                        onClick={() => selectTab('Обращения')}
+                      >
+                        <Typography
+                          component="span"
+                          variant="inherit"
                           className={styles['appeals__button-label']}
                         >
-                          Открыть обращение
+                          Все обращения
                         </Typography>
                         <img
                           className={styles.appeals__chevron}
@@ -730,90 +1012,26 @@ const PersonOverview = ({
                           alt=""
                         />
                       </Button>
-                    )}
-                  </div>
-                  <Typography
-                    variant="inherit"
-                    className={styles['overview__next-copy']}
-                  >
-                    {currentAppeal
-                      ? 'Посмотрите, какая помощь требуется по открытому обращению.'
-                      : 'Сейчас открытых обращений нет. При необходимости добавьте новое.'}
-                  </Typography>
-                </section>
-                <details className={styles.conversation}>
-                  <summary className={styles.conversation__trigger}>
-                    <Typography
-                      component="span"
-                      variant="inherit"
-                      className={styles.conversation__label}
-                    >
-                      Общение и договорённости
-                    </Typography>
-                    <img
-                      className={styles.conversation__icon}
-                      src={chevronUrl}
-                      alt=""
-                    />
-                  </summary>
-                  <Typography
-                    variant="inherit"
-                    className={styles.conversation__description}
-                  >
-                    Журнал договорённостей пока недоступен.
-                  </Typography>
-                </details>
-                <section
-                  className={styles.appealHistory}
-                  aria-labelledby="person-help-history"
-                >
-                  <div className={styles['overview__section-heading']}>
-                    <Typography
-                      component="h2"
-                      id="person-help-history"
-                      variant="h2"
-                      className={styles['overview__next-title']}
-                    >
-                      История помощи
-                    </Typography>
-                    <Button
-                      variant="ghost"
-                      size="none"
-                      className={styles.appeals__link}
-                      onClick={() => openDrawer({ kind: 'appeals' })}
-                    >
-                      <Typography
-                        component="span"
-                        variant="inherit"
-                        className={styles['appeals__button-label']}
-                      >
-                        Все обращения
-                      </Typography>
-                      <img
-                        className={styles.appeals__chevron}
-                        src={arrowUrl}
-                        alt=""
+                    </div>
+                    {data.recentHelp.length ? (
+                      <AppealRows
+                        items={data.recentHelp}
+                        onSelect={(appeal) =>
+                          openDrawer({ kind: 'appeal', appeal })
+                        }
                       />
-                    </Button>
-                  </div>
-                  {data.recentHelp.length ? (
-                    <AppealRows
-                      items={data.recentHelp}
-                      onSelect={(appeal) =>
-                        openDrawer({ kind: 'appeal', appeal })
-                      }
-                    />
-                  ) : (
-                    <Typography
-                      variant="inherit"
-                      className={styles.appeals__description}
-                    >
-                      Завершённых обращений пока нет.
-                    </Typography>
-                  )}
-                </section>
-              </>
-            )}
+                    ) : (
+                      <Typography
+                        variant="inherit"
+                        className={styles.appeals__description}
+                      >
+                        Завершённых обращений пока нет.
+                      </Typography>
+                    )}
+                  </section>
+                </>
+              )}
+            </section>
             <section
               className={styles.overview__management}
               aria-labelledby="person-management"
@@ -887,16 +1105,23 @@ const PersonOverview = ({
       )}
       <dialog
         ref={dialog}
-        className={`${styles.drawer} ${selected?.kind === 'archive' ? styles['drawer--archive'] : ''}`}
+        className={`${styles.drawer} ${selected?.kind === 'archive' ? styles['drawer--archive'] : ''} ${selected?.kind === 'edit' || selected?.kind === 'work-plan' ? styles['drawer--animated'] : ''}`}
         aria-labelledby="person-drawer-title"
         onClose={(event) => {
           if (!event.currentTarget.open) setSelected(undefined);
         }}
         onCancel={(event) => {
-          if (archiveBusy) event.preventDefault();
+          if (drawerBusy) event.preventDefault();
+          else if (
+            selected?.kind === 'edit' ||
+            selected?.kind === 'work-plan'
+          ) {
+            event.preventDefault();
+            closeDrawer();
+          }
         }}
         onClick={(event) => {
-          if (!archiveBusy && event.target === event.currentTarget)
+          if (!drawerBusy && event.target === event.currentTarget)
             closeDrawer();
         }}
       >
@@ -913,7 +1138,7 @@ const PersonOverview = ({
             variant="ghost"
             size="none"
             aria-label="Закрыть"
-            disabled={archiveBusy}
+            disabled={drawerBusy}
             className={styles.drawer__close}
             onClick={closeDrawer}
           >
@@ -927,23 +1152,97 @@ const PersonOverview = ({
             organizationId={organizationId}
           />
         )}
-        {selected?.kind === 'appeal' && (
+        {selected?.kind === 'appeal' && data && (
           <AppealDetails
             appeal={selected.appeal}
-            onBack={
-              selected.fromList
-                ? () => openDrawer({ kind: 'appeals' })
-                : undefined
+            personName={data.card.profile.name}
+            personId={id}
+            organizationId={organizationId}
+            createdFundraiser={selected.createdFundraiser}
+            onBack={selected.fromList ? closeDrawer : undefined}
+            onEdit={() => openDrawer({ kind: 'appeal-edit', parent: selected })}
+            onFundraiser={() =>
+              openDrawer({ kind: 'appeal-fundraiser', parent: selected })
+            }
+            onReport={() =>
+              openDrawer({ kind: 'appeal-report', parent: selected })
+            }
+            onPlan={(plan) =>
+              openDrawer({
+                kind: 'work-plan',
+                appealId: selected.appeal.id,
+                plan,
+                parent: selected,
+              })
             }
           />
         )}
-        {selected?.kind === 'appeals' && (
-          <PersonAppeals
-            personId={id}
+        {selected?.kind === 'appeal-edit' && data && (
+          <PersonAppealForm
+            card={data.card}
+            appeal={selected.parent.appeal}
             organizationId={organizationId}
-            onSelect={(appeal) =>
-              openDrawer({ kind: 'appeal', appeal, fromList: true })
+            onBusyChange={setAppealBusy}
+            onBack={() => openDrawer(selected.parent)}
+            onSaved={(appeal) => {
+              replaceAppeal(appeal);
+              setAppealsRevision((value) => value + 1);
+              openDrawer({ ...selected.parent, appeal });
+            }}
+          />
+        )}
+        {selected?.kind === 'appeal-fundraiser' && data && (
+          <NewAppealFundraiser
+            appeal={selected.parent.appeal}
+            personId={id}
+            personName={data.card.profile.name}
+            organizationId={organizationId}
+            onBusyChange={setAppealBusy}
+            onBack={() => openDrawer(selected.parent)}
+            onSaved={(createdFundraiser) =>
+              openDrawer({ ...selected.parent, createdFundraiser })
             }
+          />
+        )}
+        {selected?.kind === 'appeal-report' && (
+          <div className={styles.drawer__body}>
+            <Typography
+              component="h3"
+              variant="h3"
+              className={styles.drawer__subtitle}
+            >
+              {selected.parent.appeal.title}
+            </Typography>
+            <Typography
+              variant="inherit"
+              className={styles.appeals__description}
+            >
+              Модуль отчётов пока недоступен. Результат помощи сохранён в
+              обращении.
+            </Typography>
+            <Button
+              variant="outline"
+              className={styles.appeals__button}
+              onClick={() => openDrawer(selected.parent)}
+            >
+              <Typography component="span" variant="inherit">
+                К обращению
+              </Typography>
+            </Button>
+          </div>
+        )}
+        {selected?.kind === 'relations' && data && (
+          <PersonRelationsForm
+            card={data.card}
+            relatives={data.relatives}
+            organizationId={organizationId}
+            onBusyChange={setRelationsBusy}
+            onSaved={(card, relatives) => {
+              replaceCard(card, relatives);
+              reload();
+              closeDrawer();
+            }}
+            onRefresh={refreshCard}
           />
         )}
         {selected?.kind === 'archive' && data && (
@@ -958,14 +1257,51 @@ const PersonOverview = ({
             onCancel={closeDrawer}
           />
         )}
-        {selected?.kind === 'history' && (
-          <PersonHistoryPanel personId={id} organizationId={organizationId} />
-        )}
-        {selected?.kind === 'new-appeal' && (
-          <NewAppeal
-            personId={id}
+        {selected?.kind === 'edit' && (
+          <PersonEditForm
+            card={selected.card}
             organizationId={organizationId}
-            onCreated={onAppealCreated}
+            onSaved={(card) => {
+              replaceCard(card);
+              reload();
+              closeDrawer();
+            }}
+            onRefresh={refreshCard}
+          />
+        )}
+        {selected?.kind === 'work-plan' && (
+          <PersonWorkPlanForm
+            personId={id}
+            appealId={selected.appealId}
+            organizationId={organizationId}
+            plan={selected.plan}
+            onBusyChange={setAppealBusy}
+            onBack={
+              selected.parent &&
+              (() => {
+                if (selected.parent) openDrawer(selected.parent);
+              })
+            }
+            onSaved={(result) => {
+              if (selected.appealId === appealId) {
+                setWorkPlan({ appealId: selected.appealId, result });
+              }
+              if (selected.parent) openDrawer(selected.parent);
+              else closeDrawer();
+            }}
+            onRefresh={() => {
+              if (selected.appealId === appealId) reloadWorkPlan();
+              if (selected.parent) openDrawer(selected.parent);
+              else closeDrawer();
+            }}
+          />
+        )}
+        {selected?.kind === 'new-appeal' && data && (
+          <PersonAppealForm
+            card={data.card}
+            organizationId={organizationId}
+            onBusyChange={setAppealBusy}
+            onSaved={onAppealCreated}
           />
         )}
       </dialog>
