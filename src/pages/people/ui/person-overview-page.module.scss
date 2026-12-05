@@ -678,6 +678,10 @@
     background: rgb(16 42 32 / 39%);
   }
 
+  &--print {
+    width: min(100%, 620px);
+  }
+
   &--archive {
     width: min(100%, 512px);
   }

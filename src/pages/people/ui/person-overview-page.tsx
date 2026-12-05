@@ -121,7 +121,7 @@ const drawerTitles: Record<DrawerSelection['kind'], string> = {
   relative: 'Связанная карточка',
   'file-preview': 'Предпросмотр файла',
   'file-upload': 'Загрузка файлов',
-  'print-preview': 'Предпросмотр документа',
+  'print-preview': 'Документ для печати',
   fundraiser: 'Сбор',
   appeal: 'Обращение',
   'appeal-edit': 'Редактирование обращения',
@@ -628,7 +628,14 @@ const PersonOverview = ({
                 variant="h1"
                 className={styles['overview__heading-title']}
               >
-                {activeSection}
+                {activeSection === 'Документы для печати' ? (
+                  <>
+                    Документы <br className={styles.overview__break} />
+                    для печати
+                  </>
+                ) : (
+                  activeSection
+                )}
               </Typography>
               <div className={styles.overview__actions}>
                 {[
@@ -833,6 +840,15 @@ const PersonOverview = ({
                 <PersonPrintDocuments
                   key={printTemplatesRevision}
                   organizationId={organizationId}
+                  canAttach={
+                    Number.isSafeInteger(data.card.version) &&
+                    data.card.version > 0
+                  }
+                  onAttach={() => {
+                    selectTab('Файлы');
+                    setUploadedFiles(0);
+                    openDrawer({ kind: 'file-upload', category: 'consents' });
+                  }}
                   onOpen={(template) =>
                     openDrawer({ kind: 'print-preview', template })
                   }
@@ -1171,7 +1187,7 @@ const PersonOverview = ({
       )}
       <dialog
         ref={dialog}
-        className={`${styles.drawer} ${selected?.kind === 'archive' ? styles['drawer--archive'] : ''} ${selected?.kind === 'edit' || selected?.kind === 'work-plan' ? styles['drawer--animated'] : ''}`}
+        className={`${styles.drawer} ${selected?.kind === 'archive' ? styles['drawer--archive'] : ''} ${selected?.kind === 'print-preview' ? styles['drawer--print'] : ''} ${selected?.kind === 'edit' || selected?.kind === 'work-plan' ? styles['drawer--animated'] : ''}`}
         aria-labelledby="person-drawer-title"
         onClose={(event) => {
           if (!event.currentTarget.open) setSelected(undefined);

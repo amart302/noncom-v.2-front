@@ -1,0 +1,109 @@
+html {
+  color-scheme: light;
+  background: #fff;
+  color: #161c19;
+}
+
+body {
+  margin: 0;
+  font:
+    16px / 1.55 system-ui,
+    sans-serif;
+}
+
+.print-sheet {
+  display: grid;
+  max-width: 720px;
+  min-width: 0;
+  margin: 40px auto;
+  padding-inline: 20px;
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+
+.print-sheet__title,
+.print-sheet__note,
+.print-sheet__label,
+.print-sheet__body,
+.print-sheet__facts,
+.print-sheet__fact-value {
+  margin: 0;
+}
+
+.print-sheet__title {
+  font-size: 24px;
+}
+
+.print-sheet__warning {
+  border: 1px solid #707770;
+  padding: 12px;
+}
+
+.print-sheet__label,
+.print-sheet__fact-label {
+  font-weight: 650;
+}
+
+.print-sheet__warning .print-sheet__label {
+  text-transform: uppercase;
+}
+
+.print-sheet__fact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding-block: 10px;
+  border-block-end: 1px solid #c9cfca;
+}
+
+.print-sheet__body {
+  white-space: pre-wrap;
+  orphans: 3;
+  widows: 3;
+}
+
+.print-sheet__button {
+  justify-self: start;
+  padding: 6px 12px;
+  border: 1px solid #526156;
+  border-radius: 4px;
+  background: #eef3ec;
+  color: #161c19;
+  cursor: pointer;
+}
+
+@page {
+  size: A4;
+  margin: 18mm;
+}
+
+@media print {
+  body {
+    color: #000;
+    font:
+      12pt / 1.5 Georgia,
+      'Times New Roman',
+      serif;
+  }
+
+  .print-sheet {
+    display: block;
+    margin: 0;
+    padding: 0;
+  }
+
+  .print-sheet__warning,
+  .print-sheet__title,
+  .print-sheet__facts {
+    margin-block-end: 12px;
+  }
+
+  .print-sheet__warning,
+  .print-sheet__fact {
+    break-inside: avoid;
+  }
+
+  .print-sheet__button {
+    display: none;
+  }
+}

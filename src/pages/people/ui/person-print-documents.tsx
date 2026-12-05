@@ -1,6 +1,5 @@
 import { isAxiosError } from 'axios';
 import { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
 
 import { Button, Typography } from '@/shared/ui';
 
@@ -13,15 +12,21 @@ import {
 } from '../api/person-print-api';
 import chevronUrl from '../assets/chevron.svg';
 import fileUrl from '../assets/file.svg';
+import uploadUrl from '../assets/upload.svg';
 import { displayDate } from '../model/person-date';
+import { openPersonPrintSheet } from './open-person-print-sheet';
 import styles from './person-print-documents.module.scss';
 
 export const PersonPrintDocuments = ({
   organizationId,
   onOpen,
+  onAttach,
+  canAttach,
 }: {
   organizationId: number;
   onOpen: (template: PersonPrintTemplate) => void;
+  onAttach: () => void;
+  canAttach: boolean;
 }) => {
   const [templates, setTemplates] = useState<PersonPrintTemplate[] | 'error'>();
   const [attempt, setAttempt] = useState(0);
@@ -45,7 +50,7 @@ export const PersonPrintDocuments = ({
         templates.some((template) => !template.approvedAt) && (
           <div className={styles.print__notice}>
             <Typography variant="inherit" className={styles.print__name}>
-              Демонстрационные шаблоны
+              Демонстрация заполнения и печати
             </Typography>
             <Typography variant="inherit" className={styles.print__meta}>
               Рабочие формы будут доступны после утверждения шаблонов.
@@ -128,7 +133,9 @@ export const PersonPrintDocuments = ({
                     >
                       {template.approvedAt
                         ? `Версия ${template.version} · утверждён ${displayDate(template.approvedAt)}`
-                        : 'Стандартный документ · демонстрационный шаблон'}
+                        : template.id === 'publication'
+                          ? 'По необходимости · не оформлено'
+                          : 'Стандартный документ · демонстрационный шаблон'}
                     </Typography>
                   </span>
                   <img className={styles.print__icon} src={chevronUrl} alt="" />
@@ -141,6 +148,21 @@ export const PersonPrintDocuments = ({
             Шаблонов документов пока нет.
           </Typography>
         ))}
+      <Button
+        className={styles.print__attach}
+        variant="ghost"
+        disabled={!canAttach}
+        onClick={onAttach}
+      >
+        <img className={styles.print__icon} src={uploadUrl} alt="" />
+        <Typography
+          component="span"
+          variant="inherit"
+          className={styles.print__label}
+        >
+          Прикрепить подписанный экземпляр
+        </Typography>
+      </Button>
     </section>
   );
 };
@@ -174,8 +196,18 @@ export const PersonPrintPreview = ({
 }) => {
   const [result, setResult] = useState<Preparation>();
   const [attempt, setAttempt] = useState(0);
+  const [popupBlocked, setPopupBlocked] = useState(false);
   const approved = Boolean(template.approvedAt);
   const fields = previewFields(card);
+  const sampleFacts = [
+    { ...fields.name, value: fields.name.value || 'Не указано' },
+    {
+      ...fields.dob,
+      value: fields.dob.value ? displayDate(fields.dob.value) : 'Не указана',
+    },
+    { ...fields.number, value: fields.number.value || 'Не указан' },
+    { label: 'Фонд карточки', value: card.originFundName || 'Не указан' },
+  ];
 
   useEffect(() => {
     if (!approved) return;
@@ -210,6 +242,16 @@ export const PersonPrintPreview = ({
   const isOutdated = error?.status === 404 || error?.status === 409;
   const isForbidden = error?.status === 401 || error?.status === 403;
 
+  const openPrintPage = () => {
+    if (approved && !prepared) return;
+    const opened = openPersonPrintSheet(
+      prepared
+        ? { kind: 'approved', title: prepared.name, text: prepared.body }
+        : { kind: 'sample', title: template.name, facts: sampleFacts },
+    );
+    setPopupBlocked(!opened);
+  };
+
   return (
     <div className={styles.print__panel}>
       <div className={styles.print__copy}>
@@ -235,34 +277,31 @@ export const PersonPrintPreview = ({
             variant="inherit"
             className={styles.print__name}
           >
-            Пример заполнения
+            Шаблон не утверждён
           </Typography>
           <dl className={styles.print__facts}>
-            {[fields.name, fields.dob, fields.number, fields.representative]
-              .filter(({ value }) => Boolean(value))
-              .map(({ label, value }) => (
-                <div key={label} className={styles.print__fact}>
-                  <Typography
-                    component="dt"
-                    variant="inherit"
-                    className={styles.print__meta}
-                  >
-                    {label}
-                  </Typography>
-                  <Typography
-                    component="dd"
-                    variant="inherit"
-                    className={styles.print__name}
-                  >
-                    {label === fields.dob.label && value
-                      ? displayDate(value)
-                      : value}
-                  </Typography>
-                </div>
-              ))}
+            {sampleFacts.map(({ label, value }) => (
+              <div key={label} className={styles.print__fact}>
+                <Typography
+                  component="dt"
+                  variant="inherit"
+                  className={styles.print__meta}
+                >
+                  {label}
+                </Typography>
+                <Typography
+                  component="dd"
+                  variant="inherit"
+                  className={styles.print__name}
+                >
+                  {value}
+                </Typography>
+              </div>
+            ))}
           </dl>
           <Typography variant="inherit" className={styles.print__meta}>
-            Печать будет доступна после утверждения рабочей формы.
+            Демонстрационный черновик. Шаблон не утверждён для подписания и
+            оформления.
           </Typography>
         </section>
       )}
@@ -336,31 +375,30 @@ export const PersonPrintPreview = ({
           <Typography variant="inherit" className={styles.print__preview}>
             {prepared.body}
           </Typography>
-          {createPortal(
-            <article aria-hidden="true" className={styles.print__paper}>
-              <Typography
-                variant="inherit"
-                className={styles['print__paper-text']}
-              >
-                {prepared.body}
-              </Typography>
-            </article>,
-            document.body,
-          )}
         </>
+      )}
+      {popupBlocked && (
+        <Typography
+          role="alert"
+          variant="inherit"
+          className={styles.print__meta}
+        >
+          Браузер заблокировал страницу печати. Разрешите открытие новой вкладки
+          и повторите.
+        </Typography>
       )}
       <div className={styles.print__actions}>
         <Button
           className={styles.print__primary}
-          disabled={!prepared}
-          onClick={() => window.print()}
+          disabled={approved && !prepared}
+          onClick={openPrintPage}
         >
           <Typography
             component="span"
             variant="inherit"
             className={styles.print__label}
           >
-            Распечатать
+            Открыть для печати
           </Typography>
         </Button>
         <Button variant="outline" onClick={() => onClose(isOutdated)}>

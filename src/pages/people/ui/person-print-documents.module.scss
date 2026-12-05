@@ -119,10 +119,11 @@
     gap: 8px;
   }
 
-  &__preview,
-  &__paper-text {
-    overflow-wrap: anywhere;
-    white-space: pre-wrap;
+  &__attach {
+    justify-self: end;
+    align-items: center;
+    gap: 8px;
+    color: var(--theme-accent);
   }
 
   &__preview {
@@ -130,41 +131,7 @@
     border: 1px solid var(--overview-line);
     border-radius: 6px;
     line-height: 1.6;
-  }
-
-  &__paper {
-    display: none;
-  }
-}
-
-@page person-document {
-  size: A4;
-  margin: 18mm;
-}
-
-@media print {
-  :global(html):has(.print__paper),
-  :global(body):has(> .print__paper) {
-    background: #fff;
-    color: #000;
-    color-scheme: light;
-  }
-
-  :global(body):has(> .print__paper) > :not(.print__paper) {
-    display: none !important;
-  }
-
-  .print__paper {
-    page: person-document;
-    display: block;
-    font:
-      12pt / 1.5 Georgia,
-      'Times New Roman',
-      serif;
-  }
-
-  .print__paper-text {
-    orphans: 3;
-    widows: 3;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
   }
 }
