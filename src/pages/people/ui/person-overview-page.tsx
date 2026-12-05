@@ -13,6 +13,7 @@ import {
   type Relative,
   type WorkPlan,
 } from '../api/person-overview-api';
+import type { PersonPrintTemplate } from '../api/person-print-api';
 import arrowUrl from '../assets/arrow.svg';
 import calendarUrl from '../assets/calendar.svg';
 import cardUrl from '../assets/card.svg';
@@ -50,6 +51,10 @@ import {
 import { PersonHistoryPanel } from './person-history-panel';
 import styles from './person-overview-page.module.scss';
 import { PersonPersonalData } from './person-personal-data';
+import {
+  PersonPrintDocuments,
+  PersonPrintPreview,
+} from './person-print-documents';
 import { PersonRelationsForm } from './person-relations-form';
 
 const pageDate = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long' });
@@ -77,9 +82,7 @@ const tabs = [
   'Сборы',
   'История изменений',
 ] as const;
-const sections = tabs.filter(
-  (tab) => tab !== 'Документы для печати' && tab !== 'Сборы',
-);
+const sections = tabs.filter((tab) => tab !== 'Сборы');
 type Section = (typeof sections)[number];
 
 type AppealDrawer = {
@@ -93,12 +96,17 @@ type DrawerSelection =
   | { kind: 'relative'; relative: Relative }
   | { kind: 'file-preview'; file: PersonFile }
   | { kind: 'file-upload'; category: FileCategory }
+  | { kind: 'print-preview'; template: PersonPrintTemplate }
   | AppealDrawer
   | {
       kind: 'appeal-edit' | 'appeal-fundraiser' | 'appeal-report';
       parent: AppealDrawer;
     }
-  | { kind: 'edit'; card: OverviewData['card'] }
+  | {
+      kind: 'edit';
+      card: OverviewData['card'];
+      printTemplate?: PersonPrintTemplate;
+    }
   | {
       kind: 'work-plan';
       appealId: string;
@@ -111,6 +119,7 @@ const drawerTitles: Record<DrawerSelection['kind'], string> = {
   relative: 'Связанная карточка',
   'file-preview': 'Предпросмотр файла',
   'file-upload': 'Загрузка файлов',
+  'print-preview': 'Предпросмотр документа',
   appeal: 'Обращение',
   'appeal-edit': 'Редактирование обращения',
   'appeal-fundraiser': 'Создание сбора',
@@ -363,6 +372,7 @@ const PersonOverview = ({
   const [filesBusy, setFilesBusy] = useState(false);
   const [filesRevision, setFilesRevision] = useState(0);
   const [uploadedFiles, setUploadedFiles] = useState(0);
+  const [printTemplatesRevision, setPrintTemplatesRevision] = useState(0);
   const drawerBusy = archiveBusy || relationsBusy || appealBusy || filesBusy;
   const data = state.status === 'ready' ? state.data : undefined;
   const profile = data?.card.profile;
@@ -822,6 +832,14 @@ const PersonOverview = ({
                     }
                   />
                 </>
+              ) : activeSection === 'Документы для печати' ? (
+                <PersonPrintDocuments
+                  key={printTemplatesRevision}
+                  organizationId={organizationId}
+                  onOpen={(template) =>
+                    openDrawer({ kind: 'print-preview', template })
+                  }
+                />
               ) : (
                 <>
                   <section
@@ -1222,6 +1240,24 @@ const PersonOverview = ({
             }}
           />
         )}
+        {selected?.kind === 'print-preview' && data && (
+          <PersonPrintPreview
+            card={data.card}
+            organizationId={organizationId}
+            template={selected.template}
+            onEdit={() =>
+              openDrawer({
+                kind: 'edit',
+                card: data.card,
+                printTemplate: selected.template,
+              })
+            }
+            onClose={(refresh) => {
+              if (refresh) setPrintTemplatesRevision((value) => value + 1);
+              closeDrawer();
+            }}
+          />
+        )}
         {selected?.kind === 'appeal' && data && (
           <AppealDetails
             appeal={selected.appeal}
@@ -1334,7 +1370,14 @@ const PersonOverview = ({
             onSaved={(card) => {
               replaceCard(card);
               reload();
-              closeDrawer();
+              if (selected.printTemplate) {
+                openDrawer({
+                  kind: 'print-preview',
+                  template: selected.printTemplate,
+                });
+              } else {
+                closeDrawer();
+              }
             }}
             onRefresh={refreshCard}
           />

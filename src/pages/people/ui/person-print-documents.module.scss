@@ -1,0 +1,170 @@
+.print {
+  &,
+  &__panel,
+  &__notice,
+  &__copy,
+  &__facts,
+  &__fact,
+  &__sample {
+    display: grid;
+    min-width: 0;
+  }
+
+  &,
+  &__panel {
+    gap: 16px;
+  }
+
+  &__panel {
+    padding: clamp(16px, 3vw, 30px);
+  }
+
+  &__notice,
+  &__sample {
+    gap: 10px;
+    padding: 14px;
+    border-radius: 6px;
+  }
+
+  &__notice {
+    background: var(--overview-appeal);
+  }
+
+  &__sample {
+    border: 1px solid var(--overview-line);
+  }
+
+  &__heading {
+    font-size: clamp(18px, 1.8vw, 23px);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  &__copy,
+  &__fact {
+    gap: 4px;
+  }
+
+  &__facts {
+    gap: 12px;
+  }
+
+  &__list {
+    min-width: 0;
+    border-block-end: 1px solid var(--overview-line);
+  }
+
+  &__item {
+    min-width: 0;
+    border-block-start: 1px solid var(--overview-line);
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) 16px;
+    width: 100%;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 8px;
+    text-align: left;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--overview-appeal);
+    }
+  }
+
+  &__tile {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border-radius: 6px;
+    background: var(--overview-appeal);
+  }
+
+  &__icon {
+    width: 16px;
+    filter: url(#icon-muted);
+  }
+
+  &__name,
+  &__label {
+    font-size: 14px;
+    font-weight: 650;
+  }
+
+  &__meta {
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  &__name,
+  &__meta {
+    overflow-wrap: anywhere;
+  }
+
+  &__button {
+    justify-self: start;
+  }
+
+  &__primary {
+    background: var(--overview-primary);
+    color: var(--overview-primary-text);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__preview,
+  &__paper-text {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  &__preview {
+    padding: clamp(12px, 3vw, 24px);
+    border: 1px solid var(--overview-line);
+    border-radius: 6px;
+    line-height: 1.6;
+  }
+
+  &__paper {
+    display: none;
+  }
+}
+
+@page person-document {
+  size: A4;
+  margin: 18mm;
+}
+
+@media print {
+  :global(html):has(.print__paper),
+  :global(body):has(> .print__paper) {
+    background: #fff;
+    color: #000;
+    color-scheme: light;
+  }
+
+  :global(body):has(> .print__paper) > :not(.print__paper) {
+    display: none !important;
+  }
+
+  .print__paper {
+    page: person-document;
+    display: block;
+    font:
+      12pt / 1.5 Georgia,
+      'Times New Roman',
+      serif;
+  }
+
+  .print__paper-text {
+    orphans: 3;
+    widows: 3;
+  }
+}
