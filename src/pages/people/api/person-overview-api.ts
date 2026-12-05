@@ -108,7 +108,28 @@ export type AppealFundraiser = FundraiserInput & {
   id: string;
   number: string;
   appealId: string;
+  appealTitle: string;
+  appealDate: string;
+  fundName: string;
+  createdAt: string;
   status: string;
+};
+
+export const getPersonFundraisers = async (
+  id: string,
+  organizationId: number,
+  page: number,
+  signal: AbortSignal,
+) => {
+  const { data } = await apiClient.get<{
+    items: AppealFundraiser[];
+    total: number;
+    pageSize: number;
+  }>(`${personPath(id)}/fundraisers`, {
+    params: { organization_id: organizationId, page },
+    signal,
+  });
+  return data;
 };
 
 export const createAppealFundraiser = async (
@@ -141,14 +162,7 @@ export const getAppealFundraisers = async (
   let page = 1;
   let last: number;
   do {
-    const { data } = await apiClient.get<{
-      items: AppealFundraiser[];
-      total: number;
-      pageSize: number;
-    }>(`${personPath(id)}/fundraisers`, {
-      params: { organization_id: organizationId, page },
-      signal,
-    });
+    const data = await getPersonFundraisers(id, organizationId, page, signal);
     items.push(...data.items.filter((item) => item.appealId === appealId));
     last = Math.ceil(data.total / data.pageSize);
     page += 1;
@@ -402,17 +416,18 @@ export const getPersonArchiveCounts = async (
   organizationId: number,
   signal: AbortSignal,
 ) => {
-  const count = async (resource: 'files' | 'fundraisers') => {
-    const { data } = await apiClient.get<{ total: number }>(
-      `/v2/beneficiaries/${encodeURIComponent(id)}/${resource}`,
-      { params: { organization_id: organizationId, page: 1 }, signal },
-    );
-    return data.total;
-  };
+  const filesCount = apiClient
+    .get<{ total: number }>(`${personPath(id)}/files`, {
+      params: { organization_id: organizationId, page: 1 },
+      signal,
+    })
+    .then(({ data }) => data.total);
   const [appeals, fundraisers, files] = await Promise.allSettled([
     getPersonAppeals(id, organizationId, 1, signal).then(({ total }) => total),
-    count('fundraisers'),
-    count('files'),
+    getPersonFundraisers(id, organizationId, 1, signal).then(
+      ({ total }) => total,
+    ),
+    filesCount,
   ]);
   return {
     appeals: appeals.status === 'fulfilled' ? appeals.value : undefined,

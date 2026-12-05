@@ -227,6 +227,8 @@ export const AppealDetails = ({
   organizationId,
   createdFundraiser,
   onBack,
+  backLabel = 'К списку обращений',
+  onOpenFundraiser,
   onEdit,
   onFundraiser,
   onPlan,
@@ -238,6 +240,8 @@ export const AppealDetails = ({
   organizationId: number;
   createdFundraiser?: AppealFundraiser;
   onBack?: () => void;
+  backLabel?: string;
+  onOpenFundraiser: (fundraiser: AppealFundraiser) => void;
   onEdit: () => void;
   onFundraiser: () => void;
   onPlan: (plan: WorkPlan) => void;
@@ -363,6 +367,7 @@ export const AppealDetails = ({
       appealId={appeal.id}
       organizationId={organizationId}
       created={createdFundraiser}
+      onOpen={onOpenFundraiser}
     />
     {onBack && (
       <Button
@@ -371,7 +376,7 @@ export const AppealDetails = ({
         onClick={onBack}
       >
         <Typography component="span" variant="inherit">
-          К списку обращений
+          {backLabel}
         </Typography>
       </Button>
     )}

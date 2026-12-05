@@ -48,6 +48,7 @@ import {
   PersonFiles,
   PersonFilesUpload,
 } from './person-files';
+import { FundraiserDetails, PersonFundraisers } from './person-fundraisers';
 import { PersonHistoryPanel } from './person-history-panel';
 import styles from './person-overview-page.module.scss';
 import { PersonPersonalData } from './person-personal-data';
@@ -82,14 +83,14 @@ const tabs = [
   'Сборы',
   'История изменений',
 ] as const;
-const sections = tabs.filter((tab) => tab !== 'Сборы');
-type Section = (typeof sections)[number];
+type Section = (typeof tabs)[number];
 
 type AppealDrawer = {
   kind: 'appeal';
   appeal: Appeal;
   fromList?: boolean;
   createdFundraiser?: AppealFundraiser;
+  fromFundraiser?: AppealFundraiser;
 };
 
 type DrawerSelection =
@@ -97,6 +98,7 @@ type DrawerSelection =
   | { kind: 'file-preview'; file: PersonFile }
   | { kind: 'file-upload'; category: FileCategory }
   | { kind: 'print-preview'; template: PersonPrintTemplate }
+  | { kind: 'fundraiser'; fundraiser: AppealFundraiser; parent?: AppealDrawer }
   | AppealDrawer
   | {
       kind: 'appeal-edit' | 'appeal-fundraiser' | 'appeal-report';
@@ -120,6 +122,7 @@ const drawerTitles: Record<DrawerSelection['kind'], string> = {
   'file-preview': 'Предпросмотр файла',
   'file-upload': 'Загрузка файлов',
   'print-preview': 'Предпросмотр документа',
+  fundraiser: 'Сбор',
   appeal: 'Обращение',
   'appeal-edit': 'Редактирование обращения',
   'appeal-fundraiser': 'Создание сбора',
@@ -373,6 +376,7 @@ const PersonOverview = ({
   const [filesRevision, setFilesRevision] = useState(0);
   const [uploadedFiles, setUploadedFiles] = useState(0);
   const [printTemplatesRevision, setPrintTemplatesRevision] = useState(0);
+  const [fundraisersRevision, setFundraisersRevision] = useState(0);
   const drawerBusy = archiveBusy || relationsBusy || appealBusy || filesBusy;
   const data = state.status === 'ready' ? state.data : undefined;
   const profile = data?.card.profile;
@@ -409,29 +413,29 @@ const PersonOverview = ({
     setActiveSection(section);
     tabList.current
       ?.querySelectorAll<HTMLButtonElement>('[role="tab"]')
-      [sections.indexOf(section)]?.focus();
+      [tabs.indexOf(section)]?.focus();
   };
 
   const moveTab = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     let destination: number;
     switch (event.key) {
       case 'ArrowLeft':
-        destination = (index + sections.length - 1) % sections.length;
+        destination = (index + tabs.length - 1) % tabs.length;
         break;
       case 'ArrowRight':
-        destination = (index + 1) % sections.length;
+        destination = (index + 1) % tabs.length;
         break;
       case 'Home':
         destination = 0;
         break;
       case 'End':
-        destination = sections.length - 1;
+        destination = tabs.length - 1;
         break;
       default:
         return;
     }
     event.preventDefault();
-    selectTab(sections[destination]);
+    selectTab(tabs[destination]);
   };
 
   const openDrawer = (selection: DrawerSelection) => {
@@ -665,28 +669,21 @@ const PersonOverview = ({
               aria-label="Разделы карточки"
               className={styles.overview__tabs}
             >
-              {tabs.map((tab) => {
-                const section = sections.find((item) => item === tab);
-                const index = section ? sections.indexOf(section) : -1;
+              {tabs.map((tab, index) => {
                 const active = tab === activeSection;
                 return (
                   <Button
                     key={tab}
                     variant="ghost"
                     size="none"
-                    disabled={!section}
-                    role={section ? 'tab' : undefined}
-                    id={section ? `person-tab-${index}` : undefined}
-                    aria-controls={section ? 'person-tab-panel' : undefined}
-                    aria-selected={section ? active : undefined}
+                    role="tab"
+                    id={`person-tab-${index}`}
+                    aria-controls="person-tab-panel"
+                    aria-selected={active}
                     tabIndex={active ? 0 : -1}
                     className={`${styles.overview__tab} ${active ? styles['overview__tab--active'] : ''}`}
-                    onKeyDown={
-                      section ? (event) => moveTab(event, index) : undefined
-                    }
-                    onClick={
-                      section ? () => setActiveSection(section) : undefined
-                    }
+                    onKeyDown={(event) => moveTab(event, index)}
+                    onClick={() => setActiveSection(tab)}
                   >
                     <Typography
                       component="span"
@@ -711,7 +708,7 @@ const PersonOverview = ({
             <section
               id="person-tab-panel"
               role="tabpanel"
-              aria-labelledby={`person-tab-${sections.indexOf(activeSection)}`}
+              aria-labelledby={`person-tab-${tabs.indexOf(activeSection)}`}
               tabIndex={0}
               className={styles['overview__tab-panel']}
             >
@@ -838,6 +835,16 @@ const PersonOverview = ({
                   organizationId={organizationId}
                   onOpen={(template) =>
                     openDrawer({ kind: 'print-preview', template })
+                  }
+                />
+              ) : activeSection === 'Сборы' ? (
+                <PersonFundraisers
+                  personId={id}
+                  organizationId={organizationId}
+                  revision={fundraisersRevision}
+                  onAppeals={() => selectTab('Обращения')}
+                  onOpen={(fundraiser) =>
+                    openDrawer({ kind: 'fundraiser', fundraiser })
                   }
                 />
               ) : (
@@ -1258,6 +1265,25 @@ const PersonOverview = ({
             }}
           />
         )}
+        {selected?.kind === 'fundraiser' && (
+          <FundraiserDetails
+            key={selected.fundraiser.id}
+            fundraiser={selected.fundraiser}
+            personId={id}
+            organizationId={organizationId}
+            currentAppeal={selected.parent?.appeal}
+            onOpenAppeal={(appeal) =>
+              openDrawer(
+                selected.parent ?? {
+                  kind: 'appeal',
+                  appeal,
+                  fromFundraiser: selected.fundraiser,
+                },
+              )
+            }
+            onBack={closeDrawer}
+          />
+        )}
         {selected?.kind === 'appeal' && data && (
           <AppealDetails
             appeal={selected.appeal}
@@ -1265,7 +1291,22 @@ const PersonOverview = ({
             personId={id}
             organizationId={organizationId}
             createdFundraiser={selected.createdFundraiser}
-            onBack={selected.fromList ? closeDrawer : undefined}
+            onBack={
+              selected.fromFundraiser || selected.fromList
+                ? () => {
+                    if (selected.fromFundraiser)
+                      openDrawer({
+                        kind: 'fundraiser',
+                        fundraiser: selected.fromFundraiser,
+                      });
+                    else closeDrawer();
+                  }
+                : undefined
+            }
+            backLabel={selected.fromFundraiser ? 'К сбору' : undefined}
+            onOpenFundraiser={(fundraiser) =>
+              openDrawer({ kind: 'fundraiser', fundraiser, parent: selected })
+            }
             onEdit={() => openDrawer({ kind: 'appeal-edit', parent: selected })}
             onFundraiser={() =>
               openDrawer({ kind: 'appeal-fundraiser', parent: selected })
@@ -1305,9 +1346,11 @@ const PersonOverview = ({
             organizationId={organizationId}
             onBusyChange={setAppealBusy}
             onBack={() => openDrawer(selected.parent)}
-            onSaved={(createdFundraiser) =>
-              openDrawer({ ...selected.parent, createdFundraiser })
-            }
+            onSaved={(createdFundraiser, overview) => {
+              if (overview) replaceCard(overview.card, overview.relatives);
+              setFundraisersRevision((value) => value + 1);
+              openDrawer({ ...selected.parent, createdFundraiser });
+            }}
           />
         )}
         {selected?.kind === 'appeal-report' && (

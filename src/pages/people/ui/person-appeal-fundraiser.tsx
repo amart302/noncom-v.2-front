@@ -8,26 +8,26 @@ import {
   type AppealFundraiser,
   createAppealFundraiser,
   getAppealFundraisers,
+  getPersonOverview,
+  type PersonOverview,
 } from '../api/person-overview-api';
+import chevronUrl from '../assets/chevron.svg';
 import { displayDate } from '../model/person-date';
+import { formatFundraiserAmount } from '../model/person-fundraiser';
 import styles from './person-overview-page.module.scss';
-
-const rubles = new Intl.NumberFormat('ru-RU', {
-  style: 'currency',
-  currency: 'RUB',
-  maximumFractionDigits: 0,
-});
 
 export const AppealFundraisers = ({
   personId,
   appealId,
   organizationId,
   created,
+  onOpen,
 }: {
   personId: string;
   appealId: string;
   organizationId: number;
   created?: AppealFundraiser;
+  onOpen: (fundraiser: AppealFundraiser) => void;
 }) => {
   const [state, setState] = useState<AppealFundraiser[] | 'error'>();
   const [attempt, setAttempt] = useState(0);
@@ -72,17 +72,36 @@ export const AppealFundraisers = ({
       {visible.length > 0 && (
         <ul className={styles.appeals__list}>
           {visible.map((item) => (
-            <li className={styles.appeals__summary} key={item.id}>
-              <Typography
-                variant="inherit"
-                className={styles['appeals__row-title']}
+            <li className={styles.appeals__item} key={item.id}>
+              <Button
+                variant="ghost"
+                size="none"
+                className={styles.appeals__row}
+                onClick={() => onOpen(item)}
               >
-                {item.purpose}
-              </Typography>
-              <Typography variant="inherit" className={styles.appeals__meta}>
-                {item.number} · {rubles.format(item.amountRub)}
-                {item.status === 'draft' && ' · Черновик'}
-              </Typography>
+                <span className={styles['appeals__entry-copy']}>
+                  <Typography
+                    component="span"
+                    variant="inherit"
+                    className={styles['appeals__row-title']}
+                  >
+                    {item.purpose}
+                  </Typography>
+                  <Typography
+                    component="span"
+                    variant="inherit"
+                    className={styles.appeals__meta}
+                  >
+                    {item.number} · {formatFundraiserAmount(item.amountRub)}
+                    {item.status === 'draft' && ' · Черновик'}
+                  </Typography>
+                </span>
+                <img
+                  className={styles.appeals__chevron}
+                  src={chevronUrl}
+                  alt=""
+                />
+              </Button>
             </li>
           ))}
         </ul>
@@ -141,7 +160,7 @@ export const NewAppealFundraiser = ({
   personId: string;
   personName: string;
   organizationId: number;
-  onSaved: (fundraiser: AppealFundraiser) => void;
+  onSaved: (fundraiser: AppealFundraiser, overview?: PersonOverview) => void;
   onBack: () => void;
   onBusyChange: (busy: boolean) => void;
 }) => {
@@ -161,6 +180,7 @@ export const NewAppealFundraiser = ({
     const amountRub = typeof rawAmount === 'string' ? Number(rawAmount) : 0;
     if (
       !purpose ||
+      [...purpose].length > 500 ||
       !Number.isInteger(amountRub) ||
       amountRub < 1 ||
       amountRub > 100_000_000
@@ -186,7 +206,12 @@ export const NewAppealFundraiser = ({
         attempt.current.key,
         controller.signal,
       );
-      if (!controller.signal.aborted) onSaved(fundraiser);
+      const overview = await getPersonOverview(
+        personId,
+        organizationId,
+        controller.signal,
+      ).catch(() => undefined);
+      if (!controller.signal.aborted) onSaved(fundraiser, overview);
     } catch (reason) {
       if (controller.signal.aborted) return;
       const status = isAxiosError(reason) ? reason.response?.status : undefined;
