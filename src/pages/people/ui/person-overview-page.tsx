@@ -3,6 +3,7 @@ import { Link, useNavigate, useOutletContext, useParams } from 'react-router';
 
 import { Button, Typography } from '@/shared/ui';
 
+import type { FileCategory, PersonFile } from '../api/person-files-api';
 import {
   type Appeal,
   type AppealFundraiser,
@@ -41,6 +42,11 @@ import {
 } from './person-appeals';
 import { PersonArchiveForm } from './person-archive-form';
 import { PersonEditForm } from './person-edit-form';
+import {
+  PersonFilePreview,
+  PersonFiles,
+  PersonFilesUpload,
+} from './person-files';
 import { PersonHistoryPanel } from './person-history-panel';
 import styles from './person-overview-page.module.scss';
 import { PersonPersonalData } from './person-personal-data';
@@ -72,7 +78,7 @@ const tabs = [
   'История изменений',
 ] as const;
 const sections = tabs.filter(
-  (tab) => tab !== 'Файлы' && tab !== 'Документы для печати' && tab !== 'Сборы',
+  (tab) => tab !== 'Документы для печати' && tab !== 'Сборы',
 );
 type Section = (typeof sections)[number];
 
@@ -85,6 +91,8 @@ type AppealDrawer = {
 
 type DrawerSelection =
   | { kind: 'relative'; relative: Relative }
+  | { kind: 'file-preview'; file: PersonFile }
+  | { kind: 'file-upload'; category: FileCategory }
   | AppealDrawer
   | {
       kind: 'appeal-edit' | 'appeal-fundraiser' | 'appeal-report';
@@ -101,6 +109,8 @@ type DrawerSelection =
 
 const drawerTitles: Record<DrawerSelection['kind'], string> = {
   relative: 'Связанная карточка',
+  'file-preview': 'Предпросмотр файла',
+  'file-upload': 'Загрузка файлов',
   appeal: 'Обращение',
   'appeal-edit': 'Редактирование обращения',
   'appeal-fundraiser': 'Создание сбора',
@@ -350,7 +360,10 @@ const PersonOverview = ({
   const [relationsBusy, setRelationsBusy] = useState(false);
   const [appealBusy, setAppealBusy] = useState(false);
   const [appealsRevision, setAppealsRevision] = useState(0);
-  const drawerBusy = archiveBusy || relationsBusy || appealBusy;
+  const [filesBusy, setFilesBusy] = useState(false);
+  const [filesRevision, setFilesRevision] = useState(0);
+  const [uploadedFiles, setUploadedFiles] = useState(0);
+  const drawerBusy = archiveBusy || relationsBusy || appealBusy || filesBusy;
   const data = state.status === 'ready' ? state.data : undefined;
   const profile = data?.card.profile;
   const currentAppeal = data?.latestOpen;
@@ -781,6 +794,34 @@ const PersonOverview = ({
                     openDrawer({ kind: 'appeal', appeal, fromList: true })
                   }
                 />
+              ) : activeSection === 'Файлы' ? (
+                <>
+                  {uploadedFiles > 0 && (
+                    <Typography
+                      role="status"
+                      variant="inherit"
+                      className={styles.appeals__description}
+                    >
+                      Загружено файлов · {uploadedFiles}
+                    </Typography>
+                  )}
+                  <PersonFiles
+                    personId={id}
+                    organizationId={organizationId}
+                    revision={filesRevision}
+                    canUpload={
+                      Number.isSafeInteger(data.card.version) &&
+                      data.card.version > 0
+                    }
+                    onUpload={(category) => {
+                      setUploadedFiles(0);
+                      openDrawer({ kind: 'file-upload', category });
+                    }}
+                    onOpen={(file) =>
+                      openDrawer({ kind: 'file-preview', file })
+                    }
+                  />
+                </>
               ) : (
                 <>
                   <section
@@ -1150,6 +1191,35 @@ const PersonOverview = ({
             key={selected.relative.id}
             relative={selected.relative}
             organizationId={organizationId}
+          />
+        )}
+        {selected?.kind === 'file-preview' && (
+          <PersonFilePreview
+            key={selected.file.id}
+            file={selected.file}
+            personId={id}
+            organizationId={organizationId}
+          />
+        )}
+        {selected?.kind === 'file-upload' && data && (
+          <PersonFilesUpload
+            category={selected.category}
+            card={data.card}
+            organizationId={organizationId}
+            onBusyChange={setFilesBusy}
+            onRefresh={(overview) =>
+              replaceCard(overview.card, overview.relatives)
+            }
+            onSaved={(files) => {
+              replaceCard({
+                ...data.card,
+                version: data.card.version + 1,
+                updatedAt: files[0]?.uploadedAt ?? data.card.updatedAt,
+              });
+              setUploadedFiles(files.length);
+              setFilesRevision((value) => value + 1);
+              closeDrawer();
+            }}
           />
         )}
         {selected?.kind === 'appeal' && data && (

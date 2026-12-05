@@ -22,6 +22,7 @@ import chevronUrl from '../assets/chevron.svg';
 import personUrl from '../assets/person.svg';
 import uploadUrl from '../assets/upload.svg';
 import {
+  attachmentId,
   documentLabels,
   type DraftAttachment,
   type DraftRelation,
@@ -100,7 +101,6 @@ const representativeFields: Field[] = [
 ];
 
 const dateFormatter = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long' });
-const fileId = (file: File) => `${file.name}:${file.size}:${file.lastModified}`;
 
 export const NewPersonPage = () => {
   const { people, organizationId, draft, setDraft, saveDraft, completeDraft } =
@@ -217,10 +217,13 @@ export const NewPersonPage = () => {
 
   const addFiles = (event: ChangeEvent<HTMLInputElement>) => {
     const files = new Map(
-      draft.files.map((attachment) => [fileId(attachment.file), attachment]),
+      draft.files.map((attachment) => [
+        attachmentId(attachment.file),
+        attachment,
+      ]),
     );
     for (const file of Array.from(event.currentTarget.files ?? [])) {
-      const id = fileId(file);
+      const id = attachmentId(file);
       if (!files.has(id)) files.set(id, { file, category: 'other' });
     }
     event.currentTarget.value = '';
@@ -831,7 +834,7 @@ export const NewPersonPage = () => {
                 {draft.files.map(({ file, category }, index) => (
                   <div
                     className={styles['person-editor__attachment']}
-                    key={fileId(file)}
+                    key={attachmentId(file)}
                   >
                     <Typography
                       component="span"

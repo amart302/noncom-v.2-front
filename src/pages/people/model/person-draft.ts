@@ -45,6 +45,9 @@ export type DraftAttachment = {
   category: keyof typeof fileCategories;
 };
 
+export const attachmentId = (file: File) =>
+  `${file.name}:${file.size}:${file.lastModified}`;
+
 export const emptyDraft = {
   child: false,
   name: '',
