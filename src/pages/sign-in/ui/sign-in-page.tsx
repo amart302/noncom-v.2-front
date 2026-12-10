@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 
 import { login, useAuthForm, validateLogin } from '@/features/auth';
-import { Button, Input, Typography } from '@/shared/ui';
+import { Button, Input, NoticeToast, Typography } from '@/shared/ui';
 
 export const SignInPage = () => {
   const { handleSubmit, handleChange, fieldProps, isSubmitting, message } =
@@ -40,15 +40,7 @@ export const SignInPage = () => {
         disabled={isSubmitting}
       />
 
-      {message && (
-        <Typography
-          role="alert"
-          variant="inherit"
-          className="text-sm text-red-600"
-        >
-          {message}
-        </Typography>
-      )}
+      {message && <NoticeToast message={message} />}
 
       <Button type="submit" className="justify-center" disabled={isSubmitting}>
         <Typography component="span" variant="inherit">

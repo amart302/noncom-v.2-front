@@ -1,7 +1,7 @@
 import { isAxiosError } from 'axios';
 import { type SubmitEvent, useEffect, useRef, useState } from 'react';
 
-import { Button, Input, Typography } from '@/shared/ui';
+import { Button, Input, NoticeToast, Typography } from '@/shared/ui';
 
 import {
   addConversation,
@@ -182,15 +182,7 @@ export const PersonConversations = ({
               required
               disabled={busy}
             />
-            {error && (
-              <Typography
-                role="alert"
-                variant="inherit"
-                className={styles.appeals__description}
-              >
-                {error}
-              </Typography>
-            )}
+            {error && <NoticeToast message={error} />}
             <div className={styles.conversation__actions}>
               <Button
                 type="submit"
@@ -227,13 +219,7 @@ export const PersonConversations = ({
         )}
         {result === 'error' ? (
           <>
-            <Typography
-              role="alert"
-              variant="inherit"
-              className={styles.appeals__description}
-            >
-              Не удалось загрузить журнал.
-            </Typography>
+            <NoticeToast message="Не удалось загрузить журнал." />
             <Button
               variant="outline"
               className={styles.appeals__button}
@@ -434,15 +420,7 @@ export const PersonWorkPlanForm = ({
         defaultValue={plan.due}
         disabled={busy || conflict}
       />
-      {error && (
-        <Typography
-          role="alert"
-          variant="inherit"
-          className={styles.appeals__description}
-        >
-          {error}
-        </Typography>
-      )}
+      {error && <NoticeToast message={error} />}
       <Button
         type={conflict ? 'button' : 'submit'}
         className={styles.appeals__button}

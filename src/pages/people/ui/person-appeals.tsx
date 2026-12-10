@@ -1,7 +1,7 @@
 import { isAxiosError } from 'axios';
 import { type SubmitEvent, useEffect, useRef, useState } from 'react';
 
-import { Button, Input, Typography } from '@/shared/ui';
+import { Button, Input, NoticeToast, Typography } from '@/shared/ui';
 
 import {
   type Appeal,
@@ -176,13 +176,7 @@ const AppealNextStep = ({
       </div>
       {plan === 'error' ? (
         <div className={styles.appeals__field}>
-          <Typography
-            role="alert"
-            variant="inherit"
-            className={styles.appeals__description}
-          >
-            Не удалось загрузить план работы.
-          </Typography>
+          <NoticeToast message="Не удалось загрузить план работы." />
           <Button
             variant="outline"
             className={styles.appeals__button}
@@ -512,13 +506,7 @@ export const PersonAppeals = ({
       </div>
       {fundError && (
         <div className={styles.appeals__pagination}>
-          <Typography
-            role="status"
-            variant="inherit"
-            className={styles.appeals__description}
-          >
-            Не удалось загрузить список фондов.
-          </Typography>
+          <NoticeToast message="Не удалось загрузить список фондов." />
           <Button
             variant="outline"
             onClick={() => {
@@ -538,13 +526,7 @@ export const PersonAppeals = ({
       )}
       {error ? (
         <>
-          <Typography
-            role="alert"
-            variant="inherit"
-            className={styles.appeals__description}
-          >
-            Не удалось загрузить обращения.
-          </Typography>
+          <NoticeToast message="Не удалось загрузить обращения." />
           <Button
             variant="outline"
             className={styles.appeals__button}
@@ -847,15 +829,7 @@ export const PersonAppealForm = ({
         error={errors.description}
         disabled={busy || conflict}
       />
-      {message && (
-        <Typography
-          role="alert"
-          variant="inherit"
-          className={styles.appeals__description}
-        >
-          {message}
-        </Typography>
-      )}
+      {message && <NoticeToast message={message} />}
       {conflict && (
         <Button
           variant="outline"

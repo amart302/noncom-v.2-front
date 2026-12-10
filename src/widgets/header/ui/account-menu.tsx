@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
 
 import { useSession } from '@/features/auth';
 import { Button, Typography } from '@/shared/ui';
@@ -23,7 +24,6 @@ export const AccountMenu = ({
   const menuRef = useRef<HTMLDetailsElement>(null);
   const { endSession } = useSession();
   const [isSigningOut, setIsSigningOut] = useState(false);
-  const [logoutError, setLogoutError] = useState(false);
   const {
     theme,
     cursorEffect,
@@ -47,12 +47,11 @@ export const AccountMenu = ({
   }, []);
 
   const signOut = async () => {
-    setLogoutError(false);
     setIsSigningOut(true);
     try {
       await endSession();
     } catch {
-      setLogoutError(true);
+      toast.error('Не удалось выйти. Попробуйте ещё раз.', { duration: 6500 });
     } finally {
       setIsSigningOut(false);
     }
@@ -191,15 +190,6 @@ export const AccountMenu = ({
             alt=""
           />
         </Button>
-        {logoutError && (
-          <Typography
-            role="alert"
-            variant="inherit"
-            className={styles['account-menu__logout-error']}
-          >
-            Не удалось выйти. Попробуйте ещё раз.
-          </Typography>
-        )}
       </div>
     </details>
   );

@@ -5,6 +5,7 @@ import { Button, Typography } from '@/shared/ui';
 
 import collapseUrl from '../assets/collapse.svg';
 import homeUrl from '../assets/home.svg';
+import newsUrl from '../assets/news.svg';
 import peopleUrl from '../assets/people.svg';
 import styles from './sidebar.module.scss';
 
@@ -16,6 +17,7 @@ const sections = [
     label: 'База подопечных',
     icon: peopleUrl,
   },
+  { path: '/news', to: '/#news', label: 'Новости', icon: newsUrl },
 ];
 
 export function Sidebar() {

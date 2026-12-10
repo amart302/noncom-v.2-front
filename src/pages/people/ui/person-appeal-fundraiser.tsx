@@ -1,7 +1,7 @@
 import { isAxiosError } from 'axios';
 import { type SubmitEvent, useEffect, useRef, useState } from 'react';
 
-import { Button, Input, Typography } from '@/shared/ui';
+import { Button, Input, NoticeToast, Typography } from '@/shared/ui';
 
 import {
   type Appeal,
@@ -122,13 +122,7 @@ export const AppealFundraisers = ({
       )}
       {state === 'error' && (
         <div className={styles.appeals__field}>
-          <Typography
-            role="alert"
-            variant="inherit"
-            className={styles.appeals__description}
-          >
-            Не удалось загрузить сборы.
-          </Typography>
+          <NoticeToast message="Не удалось загрузить сборы." />
           <Button
             variant="outline"
             className={styles.appeals__button}
@@ -276,15 +270,7 @@ export const NewAppealFundraiser = ({
       <Typography variant="inherit" className={styles.appeals__description}>
         Черновик сохранится в карточке обращения.
       </Typography>
-      {message && (
-        <Typography
-          role="alert"
-          variant="inherit"
-          className={styles.appeals__description}
-        >
-          {message}
-        </Typography>
-      )}
+      {message && <NoticeToast message={message} />}
       <Button
         type="submit"
         className={styles['appeals__submit']}

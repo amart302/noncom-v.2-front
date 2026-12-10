@@ -1,7 +1,7 @@
 import { isAxiosError } from 'axios';
 import { type SubmitEvent, useEffect, useRef, useState } from 'react';
 
-import { Button, Input, Typography } from '@/shared/ui';
+import { Button, Input, NoticeToast, Typography } from '@/shared/ui';
 
 import {
   archivePerson,
@@ -225,15 +225,7 @@ export const PersonArchiveForm = ({
         добавить заново. Автор, время и причина удаления попадут в историю
         изменений.
       </Typography>
-      {serverError && (
-        <Typography
-          role="alert"
-          variant="inherit"
-          className={styles.archive__error}
-        >
-          {serverError.message}
-        </Typography>
-      )}
+      {serverError && <NoticeToast message={serverError.message} />}
       <div className={styles.archive__actions}>
         <Button
           variant="ghost"

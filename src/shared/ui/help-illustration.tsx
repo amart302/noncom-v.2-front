@@ -1,20 +1,20 @@
 import { useId } from 'react';
 
-import styles from './people-page.module.scss';
+import styles from './help-illustration.module.scss';
 
 const personPath = 'M58 65C130 65 124 116 265 116';
 const appealPath = 'M103 188C160 188 172 142 265 116';
 const heartPath =
   'M128 216S28 160 28 92A52 52 0 0 1 128 72a52 52 0 0 1 100 20c0 68-100 124-100 124Z';
 
-export function HelpIllustration() {
+export const HelpIllustration = () => {
   const id = useId();
   const core = `help-core-${id}`;
   const stream = `help-stream-${id}`;
 
   return (
     <svg
-      className={styles['people-page__illustration']}
+      className={styles['help-illustration']}
       viewBox="0 0 440 230"
       fill="none"
       aria-hidden="true"
@@ -264,4 +264,4 @@ export function HelpIllustration() {
       </g>
     </svg>
   );
-}
+};

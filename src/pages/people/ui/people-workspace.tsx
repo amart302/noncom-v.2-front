@@ -36,7 +36,6 @@ const initialFilters: RegistryFilters = {
 export type PeopleWorkspaceContext = {
   people: Person[];
   organizationId?: number;
-  createdNumber?: string;
   registry: RegistryState;
   filters: RegistryFilters;
   updateFilters: (changes: Partial<RegistryFilters>) => void;
@@ -49,7 +48,7 @@ export type PeopleWorkspaceContext = {
     card: string,
     signal: AbortSignal,
   ) => Promise<{ id: string; number: string }>;
-  completeDraft: (number: string) => void;
+  completeDraft: () => void;
 };
 
 export const PeopleWorkspace = () => {
@@ -65,7 +64,6 @@ export const PeopleWorkspace = () => {
   const [page, setPage] = useState(1);
   const [revision, setRevision] = useState(0);
   const [draft, setDraft] = useState(emptyDraft);
-  const [createdNumber, setCreatedNumber] = useState<string>();
   const saveAttempt = useRef<{
     card: string;
     files: PersonDraft['files'];
@@ -134,10 +132,9 @@ export const PeopleWorkspace = () => {
     );
   };
 
-  const completeDraft = (number: string) => {
+  const completeDraft = () => {
     saveAttempt.current = null;
     setDraft(emptyDraft);
-    setCreatedNumber(number);
     setPage(1);
     setFilters({ ...initialFilters, sort: 'recent' });
   };
@@ -148,7 +145,6 @@ export const PeopleWorkspace = () => {
         {
           people,
           organizationId,
-          createdNumber,
           registry,
           filters,
           updateFilters,

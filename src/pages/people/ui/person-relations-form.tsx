@@ -1,7 +1,7 @@
 import { isAxiosError } from 'axios';
 import { type SubmitEvent, useEffect, useRef, useState } from 'react';
 
-import { Button, Input, Typography } from '@/shared/ui';
+import { Button, Input, NoticeToast, Typography } from '@/shared/ui';
 
 import { getPeopleRegistry, type Person } from '../api/people-api';
 import {
@@ -239,13 +239,7 @@ export const PersonRelationsForm = ({
           </Typography>
         )}
         {search?.status === 'error' && (
-          <Typography
-            variant="inherit"
-            role="alert"
-            className={styles.appeals__description}
-          >
-            Не удалось выполнить поиск. Попробуйте ещё раз.
-          </Typography>
+          <NoticeToast message="Не удалось выполнить поиск. Попробуйте ещё раз." />
         )}
         {search?.status === 'ready' && (
           <>
@@ -393,15 +387,7 @@ export const PersonRelationsForm = ({
               </Button>
             )}
           </div>
-          {error && (
-            <Typography
-              variant="inherit"
-              role="alert"
-              className={styles.appeals__description}
-            >
-              {error}
-            </Typography>
-          )}
+          {error && <NoticeToast message={error} />}
           {conflict && (
             <Button
               type="button"

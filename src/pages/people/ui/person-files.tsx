@@ -7,7 +7,7 @@ import {
   useState,
 } from 'react';
 
-import { Button, Input, Typography } from '@/shared/ui';
+import { Button, Input, NoticeToast, Typography } from '@/shared/ui';
 
 import {
   addPersonFiles,
@@ -156,13 +156,7 @@ export const PersonFiles = ({
       )}
       {files === 'error' && (
         <div className={styles.files__feedback}>
-          <Typography
-            role="alert"
-            variant="inherit"
-            className={styles.files__text}
-          >
-            Не удалось загрузить список файлов.
-          </Typography>
+          <NoticeToast message="Не удалось загрузить список файлов." />
           <Button
             variant="outline"
             className={styles.files__button}
@@ -451,15 +445,7 @@ export const PersonFilesUpload = ({
           ))}
         </ul>
       )}
-      {error && (
-        <Typography
-          role="alert"
-          variant="inherit"
-          className={styles.files__text}
-        >
-          {error}
-        </Typography>
-      )}
+      {error && <NoticeToast message={error} />}
       {conflict && (
         <Button
           variant="outline"
@@ -673,13 +659,7 @@ export const PersonFilePreview = ({
       )}
       {preview?.kind === 'error' && (
         <div className={styles.files__feedback}>
-          <Typography
-            role="alert"
-            variant="inherit"
-            className={styles.files__text}
-          >
-            Не удалось загрузить предпросмотр.
-          </Typography>
+          <NoticeToast message="Не удалось загрузить предпросмотр." />
           <Button
             variant="outline"
             className={styles.files__button}
@@ -711,15 +691,7 @@ export const PersonFilePreview = ({
           {downloading ? 'Скачиваем…' : 'Скачать файл'}
         </Typography>
       </Button>
-      {downloadError && (
-        <Typography
-          role="alert"
-          variant="inherit"
-          className={styles.files__text}
-        >
-          {downloadError}
-        </Typography>
-      )}
+      {downloadError && <NoticeToast message={downloadError} />}
     </div>
   );
 };

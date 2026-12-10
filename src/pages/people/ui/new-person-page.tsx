@@ -6,8 +6,9 @@ import {
   useState,
 } from 'react';
 import { Link, useNavigate, useOutletContext } from 'react-router';
+import { toast } from 'sonner';
 
-import { Button, Input, Typography } from '@/shared/ui';
+import { Button, Input, NoticeToast, Typography } from '@/shared/ui';
 
 import {
   type DuplicateReview,
@@ -194,7 +195,8 @@ export const NewPersonPage = () => {
         );
         const created = await saveDraft(card, controller.signal);
         if (controller.signal.aborted) return;
-        completeDraft(created.number);
+        completeDraft();
+        toast.success(`Карточка ${created.number} создана.`);
         void navigate('/#people', { replace: true });
       }
     } catch (error) {
@@ -755,15 +757,7 @@ export const NewPersonPage = () => {
                     </div>
                   </div>
                 ))}
-                {errors.relations && (
-                  <Typography
-                    role="alert"
-                    variant="inherit"
-                    className={styles['person-editor__error']}
-                  >
-                    {errors.relations}
-                  </Typography>
-                )}
+                {errors.relations && <NoticeToast message={errors.relations} />}
               </section>
               <section
                 className={`${styles['person-editor__section']} ${styles['person-editor__section--divided']}`}
@@ -814,13 +808,7 @@ export const NewPersonPage = () => {
                   меньше 60 МБ.
                 </Typography>
                 {(fileError || errors.files) && (
-                  <Typography
-                    variant="inherit"
-                    className={styles['person-editor__error']}
-                    role="alert"
-                  >
-                    {fileError || errors.files}
-                  </Typography>
+                  <NoticeToast message={fileError || errors.files} />
                 )}
                 {draft.files.length === 0 && (
                   <Typography
@@ -975,25 +963,15 @@ export const NewPersonPage = () => {
                   </div>
                 </section>
               ) : (
-                <Typography
-                  variant="inherit"
-                  className={styles['person-editor__notice']}
-                >
-                  Возможных совпадений в реестре не найдено.
-                </Typography>
+                <NoticeToast
+                  type="info"
+                  message="Возможных совпадений в реестре не найдено."
+                />
               )}
             </>
           )}
 
-          {requestError && (
-            <Typography
-              role="alert"
-              variant="inherit"
-              className={styles['person-editor__error']}
-            >
-              {requestError}
-            </Typography>
-          )}
+          {requestError && <NoticeToast message={requestError} />}
           <div className={styles['person-editor__actions']}>
             <Button
               className={`${styles['person-editor__button']} ${styles['person-editor__button--secondary']}`}

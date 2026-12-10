@@ -1,7 +1,7 @@
 import { isAxiosError } from 'axios';
 import { useEffect, useRef, useState } from 'react';
 
-import { Button, Typography } from '@/shared/ui';
+import { Button, NoticeToast, Typography } from '@/shared/ui';
 
 import {
   type Appeal,
@@ -111,13 +111,7 @@ export const PersonFundraisers = ({
       )}
       {data === 'error' && (
         <div className={styles.fundraisers__copy}>
-          <Typography
-            role="alert"
-            variant="inherit"
-            className={styles.fundraisers__meta}
-          >
-            Не удалось загрузить список сборов.
-          </Typography>
+          <NoticeToast message="Не удалось загрузить список сборов." />
           <Button
             variant="outline"
             className={styles.fundraisers__button}
@@ -260,15 +254,10 @@ export const PersonFundraisers = ({
           </Button>
         </nav>
       )}
-      <div className={styles.fundraisers__notice}>
-        <Typography variant="inherit" className={styles.fundraisers__name}>
-          Черновик в системе публикаций
-        </Typography>
-        <Typography variant="inherit" className={styles.fundraisers__meta}>
-          Черновики сохраняются в карточке обращения. Публикация сборов пока
-          недоступна.
-        </Typography>
-      </div>
+      <NoticeToast
+        type="info"
+        message="Черновики сохраняются в карточке обращения. Публикация сборов пока недоступна."
+      />
     </section>
   );
 };
@@ -397,15 +386,7 @@ export const FundraiserDetails = ({
             {displayDate(currentAppeal?.createdAt || fundraiser.appealDate)}
           </Typography>
         )}
-        {error && (
-          <Typography
-            role="alert"
-            variant="inherit"
-            className={styles.fundraisers__meta}
-          >
-            {error}
-          </Typography>
-        )}
+        {error && <NoticeToast message={error} />}
         <Button
           className={styles.fundraisers__primary}
           disabled={loading}

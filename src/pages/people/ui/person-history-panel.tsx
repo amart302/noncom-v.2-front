@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { Button, Typography } from '@/shared/ui';
+import { Button, NoticeToast, Typography } from '@/shared/ui';
 
 import {
   getPersonHistory,
@@ -69,13 +69,7 @@ export const PersonHistoryPanel = ({
       </Typography>
       {result === 'error' ? (
         <>
-          <Typography
-            role="alert"
-            variant="inherit"
-            className={styles.appeals__description}
-          >
-            Не удалось загрузить историю изменений.
-          </Typography>
+          <NoticeToast message="Не удалось загрузить историю изменений." />
           <Button
             variant="outline"
             className={styles.appeals__button}

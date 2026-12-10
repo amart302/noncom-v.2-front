@@ -1,34 +1,26 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useOutletContext } from 'react-router';
+import { Link, useOutletContext } from 'react-router';
 
-import { Button, Input, Typography } from '@/shared/ui';
+import {
+  Button,
+  Input,
+  NoticeToast,
+  Typography,
+  WorkspaceBar,
+  WorkspaceHero,
+} from '@/shared/ui';
 
 import calendarUrl from '../assets/calendar.svg';
 import chevronUrl from '../assets/chevron.svg';
 import phoneUrl from '../assets/phone.svg';
-import plusUrl from '../assets/plus.svg';
-import { HelpIllustration } from './help-illustration';
 import styles from './people-page.module.scss';
 import type { PeopleWorkspaceContext } from './people-workspace';
-
-const dateFormatter = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long' });
 
 const formatBirthDate = (date: string) => date.split('-').reverse().join('.');
 
 export const PeoplePage = () => {
-  const {
-    createdNumber,
-    registry,
-    filters,
-    updateFilters,
-    page,
-    setPage,
-    reload,
-  } = useOutletContext<PeopleWorkspaceContext>();
-  const navigationState = useLocation().state as {
-    archivedNumber?: string;
-  } | null;
-  const archivedNumber = navigationState?.archivedNumber;
+  const { registry, filters, updateFilters, page, setPage, reload } =
+    useOutletContext<PeopleWorkspaceContext>();
   const [cityInput, setCityInput] = useState(filters.city);
   const { city, birthDate, cardType, requests, includeRelatives } = filters;
   const result = registry.status === 'ready' ? registry.data : undefined;
@@ -85,79 +77,14 @@ export const PeoplePage = () => {
 
   return (
     <div className={`${styles['people-page']} route-enter`}>
-      <header className={styles['people-page__bar']}>
-        <Typography
-          component="span"
-          variant="inherit"
-          className={styles['people-page__bar-title']}
-        >
-          База подопечных
-        </Typography>
-        <div className={styles['people-page__bar-meta']}>
-          <Typography
-            component="span"
-            variant="inherit"
-            className={styles['people-page__database']}
-          >
-            Общая база
-          </Typography>
-          <Typography
-            component="time"
-            variant="inherit"
-            className={styles['people-page__today']}
-          >
-            {dateFormatter.format(new Date())}
-          </Typography>
-        </div>
-      </header>
+      <WorkspaceBar title="База подопечных" />
 
-      <section
-        className={styles['people-page__hero']}
-        aria-labelledby="people-title"
-      >
-        <div className={styles['people-page__hero-content']}>
-          <Typography
-            component="h1"
-            variant="h1"
-            className={styles['people-page__title']}
-            id="people-title"
-          >
-            База подопечных
-          </Typography>
-          <Typography
-            className={styles['people-page__intro']}
-            variant="inherit"
-          >
-            Общая база фондов. Найдите человека или его родственников перед
-            новым обращением.
-          </Typography>
-          <Link className={styles['people-page__add']} to="/#people/new">
-            <img
-              className={styles['people-page__add-icon']}
-              src={plusUrl}
-              alt=""
-            />
-            <Typography
-              component="span"
-              variant="inherit"
-              className={styles['people-page__add-label']}
-            >
-              Добавить подопечного
-            </Typography>
-          </Link>
-        </div>
-
-        <figure className={styles['people-page__figure']}>
-          <HelpIllustration />
-          <Typography
-            component="figcaption"
-            variant="inherit"
-            className={styles['people-page__figure-caption']}
-          >
-            Подопечный → обращение → помощь
-          </Typography>
-        </figure>
-      </section>
+      <WorkspaceHero
+        title="База подопечных"
+        description="Общая база фондов. Найдите человека или его родственников перед новым обращением."
+        addLink={{ to: '/#people/new', label: 'Добавить подопечного' }}
+        caption="Подопечный → обращение → помощь"
+      />
 
       <section
         className={styles['people-page__filters']}
@@ -232,24 +159,6 @@ export const PeoplePage = () => {
           </div>
         </div>
 
-        {archivedNumber && (
-          <Typography
-            role="status"
-            variant="inherit"
-            className={styles['people-page__empty']}
-          >
-            Карточка {archivedNumber} перемещена в архив.
-          </Typography>
-        )}
-        {createdNumber && (
-          <Typography
-            role="status"
-            variant="inherit"
-            className={styles['people-page__empty']}
-          >
-            Карточка {createdNumber} создана.
-          </Typography>
-        )}
         {registry.status === 'loading' && (
           <Typography
             role="status"
@@ -261,13 +170,7 @@ export const PeoplePage = () => {
         )}
         {registry.status === 'error' && (
           <div className={styles['people-page__feedback']}>
-            <Typography
-              role="alert"
-              variant="inherit"
-              className={styles['people-page__feedback-text']}
-            >
-              {registry.message}
-            </Typography>
+            <NoticeToast message={registry.message} />
             {registry.retryable && (
               <Button
                 variant="outline"

@@ -1,7 +1,7 @@
 import { isAxiosError } from 'axios';
 import { useEffect, useState } from 'react';
 
-import { Button, Typography } from '@/shared/ui';
+import { Button, NoticeToast, Typography } from '@/shared/ui';
 
 import type { PersonOverview } from '../api/person-overview-api';
 import {
@@ -48,14 +48,10 @@ export const PersonPrintDocuments = ({
     <section className={styles.print} aria-labelledby="person-print-title">
       {Array.isArray(templates) &&
         templates.some((template) => !template.approvedAt) && (
-          <div className={styles.print__notice}>
-            <Typography variant="inherit" className={styles.print__name}>
-              Демонстрация заполнения и печати
-            </Typography>
-            <Typography variant="inherit" className={styles.print__meta}>
-              Рабочие формы будут доступны после утверждения шаблонов.
-            </Typography>
-          </div>
+          <NoticeToast
+            type="info"
+            message="Доступна демонстрация заполнения и печати. Рабочие формы появятся после утверждения шаблонов."
+          />
         )}
       <Typography
         component="h2"
@@ -76,13 +72,7 @@ export const PersonPrintDocuments = ({
       )}
       {templates === 'error' && (
         <div className={styles.print__notice}>
-          <Typography
-            role="alert"
-            variant="inherit"
-            className={styles.print__meta}
-          >
-            Не удалось загрузить шаблоны документов.
-          </Typography>
+          <NoticeToast message="Не удалось загрузить шаблоны документов." />
           <Button
             variant="outline"
             className={styles.print__button}
@@ -316,21 +306,19 @@ export const PersonPrintPreview = ({
       )}
       {error && (
         <div className={styles.print__notice}>
-          <Typography
-            role="alert"
-            variant="inherit"
-            className={styles.print__meta}
-          >
-            {isMissing
-              ? missing.length
-                ? `Заполните данные в карточке. Не хватает полей: ${missing.join(', ')}.`
-                : 'Сервер не смог заполнить шаблон. Проверьте данные в карточке.'
-              : isOutdated
-                ? 'Эта версия шаблона или карточка недоступна. Вернитесь к списку шаблонов.'
-                : isForbidden
-                  ? 'У вас нет доступа к подготовке документа.'
-                  : 'Не удалось подготовить документ.'}
-          </Typography>
+          <NoticeToast
+            message={
+              isMissing
+                ? missing.length
+                  ? `Заполните данные в карточке. Не хватает полей: ${missing.join(', ')}.`
+                  : 'Сервер не смог заполнить шаблон. Проверьте данные в карточке.'
+                : isOutdated
+                  ? 'Эта версия шаблона или карточка недоступна. Вернитесь к списку шаблонов.'
+                  : isForbidden
+                    ? 'У вас нет доступа к подготовке документа.'
+                    : 'Не удалось подготовить документ.'
+            }
+          />
           {isMissing && (
             <Button
               className={styles.print__button}
@@ -378,14 +366,7 @@ export const PersonPrintPreview = ({
         </>
       )}
       {popupBlocked && (
-        <Typography
-          role="alert"
-          variant="inherit"
-          className={styles.print__meta}
-        >
-          Браузер заблокировал страницу печати. Разрешите открытие новой вкладки
-          и повторите.
-        </Typography>
+        <NoticeToast message="Браузер заблокировал страницу печати. Разрешите открытие новой вкладки и повторите." />
       )}
       <div className={styles.print__actions}>
         <Button

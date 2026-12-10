@@ -1,6 +1,6 @@
 import { Navigate, Outlet } from 'react-router';
 
-import { Button, Typography } from '@/shared/ui';
+import { Button, NoticeToast, Typography } from '@/shared/ui';
 
 import { useSession } from './session-context';
 
@@ -22,7 +22,7 @@ export const RequireSession = () => {
   if (session.status === 'unavailable') {
     return (
       <main className="flex flex-col items-start gap-4 p-6">
-        <Typography role="alert">Не удалось проверить сессию.</Typography>
+        <NoticeToast message="Не удалось проверить сессию." />
         <Button onClick={() => void checkSession()}>
           <Typography component="span" variant="inherit">
             Повторить

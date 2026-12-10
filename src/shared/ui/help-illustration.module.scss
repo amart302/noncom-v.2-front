@@ -1,0 +1,146 @@
+.help-illustration {
+  display: block;
+  width: 100%;
+  opacity: 0.62;
+  filter: grayscale(1);
+}
+
+.help-illustration__orbit {
+  stroke-dasharray: 24 76;
+}
+
+:where(
+  .help-illustration__core,
+  .help-illustration__core-shadow,
+  .help-illustration__definitions,
+  .help-illustration__document,
+  .help-illustration__front-orbit,
+  .help-illustration__gradient,
+  .help-illustration__heart-frame,
+  .help-illustration__links,
+  .help-illustration__node,
+  .help-illustration__node-shadow,
+  .help-illustration__person,
+  .help-illustration__person-body,
+  .help-illustration__person-head,
+  .help-illustration__satellite,
+  .help-illustration__satellite-heart,
+  .help-illustration__shine,
+  .help-illustration__spark,
+  .help-illustration__stop,
+  .help-illustration__track
+) {
+  pointer-events: none;
+}
+
+.help-illustration__orbit--cross {
+  stroke-dasharray: 16 8 2 74;
+}
+
+.help-illustration__comet {
+  opacity: 0;
+  stroke: #efffc8;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 9 91;
+}
+
+.help-illustration__heart,
+.help-illustration__echo {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.help-illustration__sparks {
+  transform-origin: 265px 116px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-home-motion='true'] .help-illustration {
+    .help-illustration__orbit {
+      animation: help-orbit-flow 24s linear infinite;
+    }
+
+    .help-illustration__orbit--cross {
+      animation-direction: reverse;
+      animation-duration: 32s;
+    }
+
+    .help-illustration__comet {
+      animation: help-comet-flow 8s linear infinite;
+    }
+
+    .help-illustration__comet--appeal {
+      animation-delay: 2.5s;
+    }
+
+    .help-illustration__heart {
+      animation: help-heart-pulse 4s ease-in-out infinite;
+    }
+
+    .help-illustration__echo {
+      animation: help-echo-pulse 4s ease-out infinite;
+    }
+
+    .help-illustration__sparks {
+      animation: help-spark-orbit 36s linear infinite;
+    }
+  }
+}
+
+@keyframes help-orbit-flow {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes help-comet-flow {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 9;
+  }
+
+  10% {
+    opacity: 1;
+  }
+
+  42%,
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes help-heart-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  30% {
+    transform: scale(1.09);
+  }
+
+  55% {
+    transform: scale(1);
+  }
+}
+
+@keyframes help-echo-pulse {
+  0% {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+
+  65%,
+  100% {
+    opacity: 0;
+    transform: scale(1.16);
+  }
+}
+
+@keyframes help-spark-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}

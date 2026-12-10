@@ -1,7 +1,6 @@
-import { Button, Typography } from '@/shared/ui';
+import { Button, NoticeToast, Typography } from '@/shared/ui';
 
 import type { PersonProfile } from '../api/person-overview-api';
-import editUrl from '../assets/edit.svg';
 import historyUrl from '../assets/history.svg';
 import { displayDate } from '../model/person-date';
 import { documentLabels } from '../model/person-draft';
@@ -99,16 +98,10 @@ export const PersonPersonalData = ({
 
   return (
     <div className={styles.personal}>
-      <div className={styles.personal__notice}>
-        <img className={styles['personal__notice-icon']} src={editUrl} alt="" />
-        <Typography
-          variant="inherit"
-          className={styles['personal__notice-text']}
-        >
-          Карточку может изменить сотрудник фонда с правом редактирования. В
-          истории сохраняются автор, фонд, время, старые и новые значения.
-        </Typography>
-      </div>
+      <NoticeToast
+        type="info"
+        message="Карточку может изменить сотрудник фонда с правом редактирования. В истории сохраняются автор, фонд, время, старые и новые значения."
+      />
       <DataGroup title="Основные сведения" fields={mainFields} />
       <DataGroup
         title="Документ, удостоверяющий личность"

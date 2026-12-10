@@ -4,26 +4,6 @@
   gap: 24px;
   container-type: inline-size;
 
-  &__notice {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 16px;
-    border-radius: 4px;
-    background: var(--overview-appeal);
-  }
-
-  &__notice-icon {
-    width: 16px;
-    flex: none;
-    filter: url(#icon-muted);
-  }
-
-  &__notice-text {
-    font-size: 13px;
-    line-height: 1.6;
-  }
-
   &__group {
     display: grid;
     gap: 12px;

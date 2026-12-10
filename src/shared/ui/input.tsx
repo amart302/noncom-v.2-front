@@ -11,6 +11,7 @@ type FieldProps = {
 type InputProps = FieldProps &
   (
     | ({ as?: 'input' } & ComponentProps<'input'>)
+    | ({ as: 'select' } & ComponentProps<'select'>)
     | ({ as: 'textarea' } & ComponentProps<'textarea'>)
   );
 
@@ -30,7 +31,10 @@ export const Input = ({
     .filter(Boolean)
     .join(' ');
 
-  const isCheckbox = props.as !== 'textarea' && props.type === 'checkbox';
+  const isCheckbox =
+    props.as !== 'textarea' &&
+    props.as !== 'select' &&
+    props.type === 'checkbox';
   const classes = [
     'disabled:opacity-50',
     isCheckbox
@@ -50,6 +54,10 @@ export const Input = ({
   };
   const input = (() => {
     if (props.as === 'textarea') {
+      const { as: Tag, ...field } = props;
+      return <Tag {...field} {...fieldAttributes} />;
+    }
+    if (props.as === 'select') {
       const { as: Tag, ...field } = props;
       return <Tag {...field} {...fieldAttributes} />;
     }

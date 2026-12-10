@@ -1,7 +1,9 @@
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router';
+import { toast } from 'sonner';
 
-import { Button, Typography } from '@/shared/ui';
+import { Button, NoticeToast, Typography } from '@/shared/ui';
+import plusUrl from '@/shared/ui/assets/plus.svg';
 
 import type { FileCategory, PersonFile } from '../api/person-files-api';
 import {
@@ -27,7 +29,6 @@ import locationUrl from '../assets/location.svg';
 import lockUrl from '../assets/lock.svg';
 import personUrl from '../assets/person.svg';
 import phoneUrl from '../assets/phone.svg';
-import plusUrl from '../assets/plus.svg';
 import { displayDate } from '../model/person-date';
 import { relationLabels } from '../model/person-draft';
 import { maskPhone } from '../model/person-phone';
@@ -191,13 +192,7 @@ const LoadError = ({
   retry?: () => void;
 }) => (
   <div className={styles.feedback}>
-    <Typography
-      variant="inherit"
-      role="alert"
-      className={styles.feedback__text}
-    >
-      {message}
-    </Typography>
+    <NoticeToast message={message} />
     {retry && (
       <Button
         variant="outline"
@@ -365,7 +360,6 @@ const PersonOverview = ({
     return () => controller.abort();
   }, [organizationId, accessAttempt]);
   const [selected, setSelected] = useState<DrawerSelection>();
-  const [appealCreated, setAppealCreated] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const [activeSection, setActiveSection] = useState<Section>('Обзор');
   const tabList = useRef<HTMLDivElement>(null);
@@ -374,7 +368,6 @@ const PersonOverview = ({
   const [appealsRevision, setAppealsRevision] = useState(0);
   const [filesBusy, setFilesBusy] = useState(false);
   const [filesRevision, setFilesRevision] = useState(0);
-  const [uploadedFiles, setUploadedFiles] = useState(0);
   const [printTemplatesRevision, setPrintTemplatesRevision] = useState(0);
   const [fundraisersRevision, setFundraisersRevision] = useState(0);
   const drawerBusy = archiveBusy || relationsBusy || appealBusy || filesBusy;
@@ -471,15 +464,13 @@ const PersonOverview = ({
   const onArchived = (number: string) => {
     closeDrawer();
     reload();
-    void navigate('/#people', {
-      replace: true,
-      state: { archivedNumber: number },
-    });
+    toast.success(`Карточка ${number} перемещена в архив.`);
+    void navigate('/#people', { replace: true });
   };
 
   const onAppealCreated = () => {
     dialog.current?.close();
-    setAppealCreated(true);
+    toast.success('Обращение добавлено.');
     retry();
   };
 
@@ -703,15 +694,6 @@ const PersonOverview = ({
                 );
               })}
             </div>
-            {appealCreated && (
-              <Typography
-                role="status"
-                variant="inherit"
-                className={styles.appeals__description}
-              >
-                Обращение добавлено.
-              </Typography>
-            )}
             <section
               id="person-tab-panel"
               role="tabpanel"
@@ -809,33 +791,19 @@ const PersonOverview = ({
                   }
                 />
               ) : activeSection === 'Файлы' ? (
-                <>
-                  {uploadedFiles > 0 && (
-                    <Typography
-                      role="status"
-                      variant="inherit"
-                      className={styles.appeals__description}
-                    >
-                      Загружено файлов · {uploadedFiles}
-                    </Typography>
-                  )}
-                  <PersonFiles
-                    personId={id}
-                    organizationId={organizationId}
-                    revision={filesRevision}
-                    canUpload={
-                      Number.isSafeInteger(data.card.version) &&
-                      data.card.version > 0
-                    }
-                    onUpload={(category) => {
-                      setUploadedFiles(0);
-                      openDrawer({ kind: 'file-upload', category });
-                    }}
-                    onOpen={(file) =>
-                      openDrawer({ kind: 'file-preview', file })
-                    }
-                  />
-                </>
+                <PersonFiles
+                  personId={id}
+                  organizationId={organizationId}
+                  revision={filesRevision}
+                  canUpload={
+                    Number.isSafeInteger(data.card.version) &&
+                    data.card.version > 0
+                  }
+                  onUpload={(category) =>
+                    openDrawer({ kind: 'file-upload', category })
+                  }
+                  onOpen={(file) => openDrawer({ kind: 'file-preview', file })}
+                />
               ) : activeSection === 'Документы для печати' ? (
                 <PersonPrintDocuments
                   key={printTemplatesRevision}
@@ -846,7 +814,6 @@ const PersonOverview = ({
                   }
                   onAttach={() => {
                     selectTab('Файлы');
-                    setUploadedFiles(0);
                     openDrawer({ kind: 'file-upload', category: 'consents' });
                   }}
                   onOpen={(template) =>
@@ -1257,7 +1224,7 @@ const PersonOverview = ({
                 version: data.card.version + 1,
                 updatedAt: files[0]?.uploadedAt ?? data.card.updatedAt,
               });
-              setUploadedFiles(files.length);
+              toast.success(`Загружено файлов: ${files.length}.`);
               setFilesRevision((value) => value + 1);
               closeDrawer();
             }}
