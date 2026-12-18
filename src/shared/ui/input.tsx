@@ -1,17 +1,38 @@
-import { type ComponentProps, useId } from 'react';
+import { type ComponentProps, type ReactNode, useId } from 'react';
+
+import { cn } from '@/shared/lib';
+
+import { Typography } from './typography';
+
+const inputVariants = {
+  variant: {
+    outline: 'bg-(--surface-white)',
+    filled: 'bg-(--input-background)',
+  },
+  size: {
+    default: 'h-9',
+    lg: 'h-10',
+  },
+};
 
 type InputProps = ComponentProps<'input'> & {
   label?: string;
   error?: string;
+  variant?: keyof typeof inputVariants.variant;
+  inputSize?: keyof typeof inputVariants.size;
+  endIcon?: ReactNode;
 };
 
 export function Input({
   id,
   label,
   error,
-  className,
+  variant = 'outline',
+  inputSize = 'default',
+  endIcon,
   'aria-describedby': describedBy,
   'aria-invalid': invalid,
+  className,
   ...props
 }: InputProps) {
   const generatedId = useId();
@@ -22,29 +43,46 @@ export function Input({
     .join(' ');
 
   const classes = [
-    'w-full rounded-md border px-3 py-2 disabled:opacity-50',
-    error ? 'border-red-500' : 'border-slate-300',
-    className,
-  ]
-    .filter(Boolean)
-    .join(' ');
+    'flex items-center justify-between gap-2 rounded-lg border px-4 focus-within:border-(--focus-ring)',
+    inputVariants.variant[variant],
+    inputVariants.size[inputSize],
+    error ? 'border-(--field-error-color)' : 'border-(--input-border)',
+  ].join(' ');
 
   return (
-    <div className="flex flex-col gap-1">
-      {label && <label htmlFor={inputId}>{label}</label>}
+    <div className={cn('flex w-full flex-col gap-1', className)}>
+      {label && (
+        <Typography
+          component="label"
+          htmlFor={inputId}
+          variant="caption"
+          className="font-medium"
+        >
+          {label}
+        </Typography>
+      )}
 
-      <input
-        {...props}
-        id={inputId}
-        className={classes}
-        aria-invalid={error ? true : invalid}
-        aria-describedby={descriptionIds || undefined}
-      />
+      <div className={classes}>
+        <input
+          {...props}
+          id={inputId}
+          aria-describedby={descriptionIds || undefined}
+          aria-invalid={error ? true : invalid}
+          className="flex-1 text-[13px] text-(--text-primary) placeholder:text-(--text-secondary) focus:outline-none disabled:opacity-50"
+        />
+
+        {endIcon ? endIcon : null}
+      </div>
 
       {error && (
-        <p id={errorId} className="text-sm text-red-600">
+        <Typography
+          id={errorId}
+          component="span"
+          variant="body"
+          className="text-(--field-error-color)"
+        >
           {error}
-        </p>
+        </Typography>
       )}
     </div>
   );
