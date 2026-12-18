@@ -1,20 +1,24 @@
 import type { ComponentProps } from 'react';
 
-const variants = {
-  default: 'bg-slate-900 text-white',
-  outline: 'border border-current',
-  ghost: 'bg-transparent',
-};
+import { cn } from '@/shared/lib';
 
-const sizes = {
-  sm: 'px-2 py-1',
-  md: 'px-3 py-2',
-  lg: 'px-4 py-3',
+const buttonVariants = {
+  variant: {
+    default: 'bg-(--button-primary-background) text-(--button-primary-text)',
+    outline:
+      'border border-(--border-interface) bg-(--surface-white) text-(--text-primary)',
+    soft: 'border border-(--button-soft-border) bg-(--surface-blue-tint) text-(--text-link)',
+    ghost: 'bg-transparent',
+  },
+  size: {
+    md: 'h-10 px-3 text-[13px]/[18px] font-semibold',
+    lg: 'h-11 px-3 text-[14px]/[19px] font-semibold',
+  },
 };
 
 type ButtonProps = ComponentProps<'button'> & {
-  variant?: keyof typeof variants;
-  size?: keyof typeof sizes;
+  variant?: keyof typeof buttonVariants.variant;
+  size?: keyof typeof buttonVariants.size;
 };
 
 export function Button({
@@ -24,15 +28,13 @@ export function Button({
   className,
   ...props
 }: ButtonProps) {
-  const classes = [
-    'inline-flex rounded-md cursor-pointer',
+  const classes = cn(
+    'flex w-fit items-center justify-center gap-2 whitespace-nowrap rounded-lg cursor-pointer',
     'disabled:opacity-50',
-    variants[variant],
-    sizes[size],
+    buttonVariants.variant[variant],
+    buttonVariants.size[size],
     className,
-  ]
-    .filter(Boolean)
-    .join(' ');
+  );
 
   return <button {...props} type={type} className={classes} />;
 }
