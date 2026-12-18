@@ -1,0 +1,74 @@
+:root {
+  color-scheme: light;
+
+  /* Бренд */
+  --brand-blue: #1955bf;
+  --brand-logo-blue: #0963eb;
+  --brand-logo-ink: #000000;
+
+  /* Текст */
+  --text-primary: #172640;
+  --text-secondary: #53647c;
+  --text-link: #1548a2;
+  --text-on-photo-muted: #f2f5fb;
+  --neutral-ink: #1e1e1e;
+
+  /* Поверхности */
+  --surface-white: #ffffff;
+  --surface-canvas: #f5f6f9;
+  --surface-sidebar: #fcfdff;
+  --surface-subtle: #f3f5f9;
+  --surface-button-subtle: #f7f9fd;
+  --surface-event: #f7f9fc;
+  --surface-calendar: #f3f6fb;
+  --surface-blue-tint: #eaf2ff;
+  --surface-profile: #eef4ff;
+  --surface-control: #eff4fc;
+
+  /* Границы */
+  --border-interface: #dfe6f0;
+  --border-card: #e1e6ef;
+  --border-divider: #e9edf3;
+
+  /* Статусы */
+  --status-neutral: #657181;
+  --status-pending: #6d82a2;
+  --status-active: #16834c;
+  --status-active-text: #216d48;
+  --status-critical: #b4232d;
+  --status-critical-tint: #fdebed;
+
+  /* События */
+  --event-highlight: #b62672;
+  --event-highlight-text: #951955;
+  --event-highlight-tint: #fce8f3;
+
+  /* Прогресс */
+  --progress-track: #e7edf6;
+  --progress-crm-highlight: #ff56b8;
+
+  /* Токены интерфейса */
+  --page-background: var(--surface-canvas);
+  --surface: var(--surface-white);
+  --surface-muted: #f1f4fa;
+  --surface-accent: #e8f0fe;
+  --surface-strong: var(--brand-blue);
+  --text-heading: var(--text-primary);
+  --text-body: var(--text-secondary);
+  --text-accent: var(--text-link);
+  --text-on-strong: var(--surface-white);
+  --border-subtle: #dce4ef;
+  --border-control: #dce4ef;
+  --focus-ring: var(--brand-blue);
+  --input-background: var(--surface-button-subtle);
+  --input-border: var(--border-interface);
+  --field-error-color: var(--status-critical);
+  --button-primary-background: var(--brand-blue);
+  --button-primary-text: var(--surface-white);
+  --text-expense: var(--status-critical);
+}
+
+body {
+  background-color: var(--page-background);
+  color: var(--text-body);
+}
