@@ -1,6 +1,6 @@
 import { Route, Routes } from 'react-router';
 
-import { Typography } from '@/shared/ui/typography';
+import { Typography } from '@/shared/ui';
 
 import { HomeLayout } from './layouts/home-layout';
 import { WorkspaceLayout } from './layouts/workspace-layout';
