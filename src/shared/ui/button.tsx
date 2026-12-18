@@ -8,11 +8,12 @@ const buttonVariants = {
     outline:
       'border border-(--border-interface) bg-(--surface-white) text-(--text-primary)',
     soft: 'border border-(--button-soft-border) bg-(--surface-blue-tint) text-(--text-link)',
-    ghost: 'bg-transparent',
+    ghost: 'bg-transparent text-(--text-primary)',
   },
   size: {
     md: 'h-10 px-3 text-[13px]/[18px] font-semibold',
     lg: 'h-11 px-3 text-[14px]/[19px] font-semibold',
+    icon: 'size-10 p-0',
   },
 };
 
