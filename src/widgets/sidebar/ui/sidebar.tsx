@@ -15,14 +15,14 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
   return (
     <aside
       className={cn(
-        'flex w-56 shrink-0 flex-col bg-(--surface-sidebar) font-(family-name:--font-golos) shadow-[inset_-1px_0_0_var(--border-interface)] min-h-[max(864px,calc(100dvh-68px))]',
+        'flex w-56 shrink-0 flex-col bg-(--surface-sidebar) font-(family-name:--font-golos) border-r border-(--border-interface) min-h-[max(864px,calc(100dvh-68px))]',
         collapsed && 'w-18',
       )}
     >
       <nav
         aria-label="Навигация по кабинету"
         className={cn(
-          '-mb-2 flex flex-1 flex-col gap-3 px-3 py-4',
+          '-mb-2 flex flex-1 flex-col gap-3 py-4 pr-2.75 pl-3',
           collapsed && 'gap-2',
         )}
       >
@@ -35,14 +35,11 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
           />
         ))}
       </nav>
-      <div className="flex h-31 shrink-0 flex-col gap-2 px-3 pt-2 pb-3.75">
+      <div className="flex h-31 shrink-0 flex-col gap-2 pt-2 pr-2.75 pb-3.75 pl-3">
         <Button
           variant="ghost"
           size="md"
-          className={cn(
-            'h-9 shrink-0 w-full justify-start gap-2 px-3 font-medium text-(--text-secondary) hover:bg-(--surface-accent)',
-            collapsed && 'justify-center px-0',
-          )}
+          className="h-9 shrink-0 w-full justify-start gap-2 px-3 font-medium text-(--text-secondary) hover:bg-(--surface-accent)"
           aria-expanded={!collapsed}
           aria-label={collapsed ? 'Развернуть меню' : 'Свернуть меню'}
           onClick={onToggle}
