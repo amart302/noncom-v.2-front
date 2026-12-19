@@ -1,40 +1,43 @@
 import { cn } from '@/shared/lib';
-import { Typography } from '@/shared/ui';
+import { Button, Typography } from '@/shared/ui';
 
 import { organizationIcon, organizationSwitcherIcon } from '../assets';
 
 export function OrganizationSwitcher({ collapsed }: { collapsed: boolean }) {
   return (
-    <div
+    <Button
+      variant="outline"
       className={cn(
-        'flex h-12 shrink-0 items-center gap-2 rounded-lg border border-(--border-interface) bg-(--surface) px-2 hover:bg-(--surface-accent)',
+        'h-12 w-full shrink-0 justify-start gap-2 bg-(--surface) px-2 text-left hover:bg-(--surface-accent)',
         collapsed && 'pr-1.5',
       )}
       title={collapsed ? 'Фонд «Добро»' : undefined}
     >
-      <div className="relative size-8 shrink-0 rounded-full bg-(--surface-blue-tint)">
+      <span className="relative size-8 shrink-0 rounded-full bg-(--surface-blue-tint)">
         <img
           src={organizationIcon}
           alt=""
           className="absolute top-1.75 left-1.75 size-4.25"
         />
-      </div>
-      <div className={cn('w-28 shrink-0', collapsed && 'sr-only')}>
+      </span>
+      <span
+        className={cn('flex w-28 shrink-0 flex-col', collapsed && 'sr-only')}
+      >
         <Typography
-          component="div"
+          component="span"
           variant="action"
           className="truncate leading-4.25"
         >
           Фонд «Добро»
         </Typography>
         <Typography
-          component="div"
+          component="span"
           variant="caption"
           className="text-(--text-secondary)"
         >
           Кабинет
         </Typography>
-      </div>
+      </span>
       {!collapsed && (
         <img
           src={organizationSwitcherIcon}
@@ -42,6 +45,6 @@ export function OrganizationSwitcher({ collapsed }: { collapsed: boolean }) {
           className="size-3.75 shrink-0"
         />
       )}
-    </div>
+    </Button>
   );
 }

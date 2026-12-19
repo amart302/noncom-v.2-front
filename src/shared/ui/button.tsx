@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react';
+import type { Link } from 'react-router';
 
 import { cn } from '@/shared/lib';
 
@@ -17,15 +18,20 @@ const buttonVariants = {
   },
 };
 
-type ButtonProps = ComponentProps<'button'> & {
+type ButtonStyleProps = {
   variant?: keyof typeof buttonVariants.variant;
   size?: keyof typeof buttonVariants.size;
 };
 
+type ButtonProps = ButtonStyleProps &
+  (
+    | ({ component?: 'button' } & ComponentProps<'button'>)
+    | ({ component: typeof Link } & ComponentProps<typeof Link>)
+  );
+
 export function Button({
   variant = 'default',
   size = 'md',
-  type = 'button',
   className,
   ...props
 }: ButtonProps) {
@@ -37,5 +43,15 @@ export function Button({
     className,
   );
 
-  return <button {...props} type={type} className={classes} />;
+  if ('to' in props) {
+    const { component: Component, ...linkProps } = props;
+    return <Component {...linkProps} className={classes} />;
+  }
+
+  const {
+    component: Component = 'button',
+    type = 'button',
+    ...buttonProps
+  } = props;
+  return <Component {...buttonProps} type={type} className={classes} />;
 }

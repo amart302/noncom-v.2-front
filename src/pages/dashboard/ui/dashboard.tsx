@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 
 import { cn } from '@/shared/lib';
-import { Button, Typography } from '@/shared/ui';
+import { Button, Card, Typography } from '@/shared/ui';
 
 import chevronDown from '../assets/chevron-down.svg';
 import chevronRight from '../assets/chevron-right.svg';
@@ -21,8 +21,6 @@ const metrics = [
   { title: 'Грантовые заявки', icon: files },
 ];
 
-const card =
-  'rounded-2xl bg-(--surface-white) shadow-[inset_0_0_0_1px_var(--border-card)]';
 const linkStyle = 'h-auto p-0 text-[13px]/4.5 font-semibold text-(--text-link)';
 
 function MetricIcon({ src }: { src: string }) {
@@ -52,32 +50,26 @@ function DashboardActions() {
       </Button>
       {menuOpen && (
         <div className="absolute top-full left-0 z-10 mt-2 w-60 rounded-lg border border-(--border-interface) bg-(--surface-white) p-2 shadow-lg">
-          <Link
+          <Button
+            component={Link}
             to="/projects"
-            className="block rounded-md px-3 py-2 text-[13px] hover:bg-(--surface-blue-tint)"
+            variant="ghost"
+            className="block h-auto w-full rounded-md py-2 text-left leading-4.875 font-normal text-(--text-secondary) hover:bg-(--surface-blue-tint)"
           >
             Создать проект
-          </Link>
+          </Button>
         </div>
       )}
-      <Link
-        to="/projects"
-        className="flex h-11 w-28 items-center justify-center gap-2 rounded-lg bg-(--brand-blue) text-sm/4.75 font-semibold text-white"
-      >
+      <Button component={Link} to="/projects" size="lg" className="w-28">
         <img src={plus} alt="" /> Создать
-      </Link>
+      </Button>
     </div>
   );
 }
 
 function FirstProject() {
   return (
-    <section
-      className={cn(
-        card,
-        'dashboard-first-project flex h-48 flex-col gap-3 px-6 py-5',
-      )}
-    >
+    <Card className="dashboard-first-project flex h-48 flex-col gap-3 px-6 py-5">
       <div className="flex h-8 items-center gap-2">
         <MetricIcon src={folder} />
         <Typography component="h2" variant="widgetTitle">
@@ -89,24 +81,21 @@ function FirstProject() {
         документы и расходы.
       </Typography>
       <div className="flex items-center gap-4">
-        <Link
-          to="/projects"
-          className="flex h-10 w-35 shrink-0 items-center justify-center rounded-lg bg-(--brand-blue) text-[13px]/4.5 font-semibold text-white"
-        >
+        <Button component={Link} to="/projects" className="w-35 shrink-0">
           Создать проект
-        </Link>
+        </Button>
         <Button variant="ghost" className={linkStyle}>
           Настроить профиль НКО
         </Button>
       </div>
-    </section>
+    </Card>
   );
 }
 
 function Calendar() {
   const [selectedDay, setSelectedDay] = useState(14);
   return (
-    <section className={cn(card, 'flex h-48 flex-col gap-2 px-4 py-3')}>
+    <Card className="flex h-48 flex-col gap-2 px-4 py-3">
       <div className="flex h-8 items-center justify-between gap-2">
         <Typography component="h2" variant="widgetTitle" className="text-lg/6">
           Ближайшие мероприятия
@@ -130,20 +119,24 @@ function Calendar() {
               className="h-auto w-full flex-col gap-1 p-0 text-xs font-normal text-(--text-secondary)"
             >
               {day}
-              <span
+              <Typography
+                component="span"
+                variant="action"
                 className={cn(
-                  'flex size-6 items-center justify-center rounded-full text-[13px]/4.25 font-semibold text-(--text-primary)',
+                  'flex size-6 items-center justify-center rounded-full leading-4.25',
                   selectedDay === date && 'bg-(--brand-blue) text-white',
                 )}
               >
                 {date}
-              </span>
+              </Typography>
             </Button>
           );
         })}
       </div>
-      <p className="text-[13px]/4.5">Ближайших мероприятий пока нет</p>
-    </section>
+      <Typography variant="bodySmall" className="text-(--text-secondary)">
+        Ближайших мероприятий пока нет
+      </Typography>
+    </Card>
   );
 }
 
@@ -154,9 +147,12 @@ function Metrics() {
         const content = (
           <>
             <MetricIcon src={icon} />
-            <span className="dashboard-metric-label min-w-0 flex-1 text-sm/4.75 font-semibold text-(--text-primary)">
+            <Typography
+              component="span"
+              className="dashboard-metric-label min-w-0 flex-1 text-sm/4.75 font-semibold"
+            >
               {title}
-            </span>
+            </Typography>
             <Typography
               component="span"
               variant="metric"
@@ -167,20 +163,17 @@ function Metrics() {
             <img src={chevronRight} alt="" />
           </>
         );
-        const className = cn(
-          card,
-          'flex h-30 min-w-0 items-start overflow-hidden',
-        );
+        const className = 'flex h-30 min-w-0 items-start overflow-hidden';
         const row =
           'dashboard-metric-row flex h-25 shrink-0 items-center gap-2 px-4';
         return to ? (
-          <Link key={title} to={to} className={className}>
+          <Card component={Link} key={title} to={to} className={className}>
             <span className={row}>{content}</span>
-          </Link>
+          </Card>
         ) : (
-          <div key={title} className={className}>
+          <Card component="div" key={title} className={className}>
             <div className={row}>{content}</div>
-          </div>
+          </Card>
         );
       })}
     </section>
@@ -197,7 +190,7 @@ function SummaryCard({
   entries: { label: string; value: string; critical?: boolean }[];
 }) {
   return (
-    <section className={cn(card, 'h-42 min-w-0 px-4 pt-3')}>
+    <Card className="h-42 min-w-0 px-4 pt-3">
       <div className="flex h-14 flex-col gap-1">
         <div className="flex h-7 items-center justify-between gap-2">
           <Typography component="h2" className="text-base/5.75 font-semibold">
@@ -205,29 +198,41 @@ function SummaryCard({
           </Typography>
           <img src={chevronRight} alt="" />
         </div>
-        {subtitle && <p className="text-xs">{subtitle}</p>}
+        {subtitle && (
+          <Typography variant="caption" className="text-(--text-secondary)">
+            {subtitle}
+          </Typography>
+        )}
       </div>
       {entries.map(({ label, value, critical }, index) => (
         <div
           key={label}
           className={cn(
-            'flex h-11 items-center justify-between gap-2 text-xs',
+            'flex h-11 items-center justify-between gap-2',
             index > 0 && 'border-t border-(--border-divider)',
           )}
         >
-          <span>{label}</span>
-          <span
+          <Typography
+            component="span"
+            variant="caption"
+            className="text-(--text-secondary)"
+          >
+            {label}
+          </Typography>
+          <Typography
+            component="span"
+            variant="metric"
             className={cn(
-              'shrink-0 text-[22px]/6 font-semibold text-(--text-link)',
+              'shrink-0 text-[22px]/6 text-(--text-link)',
               subtitle && 'text-lg/6',
               critical && 'text-(--status-critical)',
             )}
           >
             {value}
-          </span>
+          </Typography>
         </div>
       ))}
-    </section>
+    </Card>
   );
 }
 
@@ -243,7 +248,9 @@ export function Dashboard() {
           >
             Рабочий стол
           </Typography>
-          <p className="text-sm/4.75">Понедельник, 14 декабря</p>
+          <Typography className="text-sm/4.75 text-(--text-secondary)">
+            Понедельник, 14 декабря
+          </Typography>
         </div>
         <DashboardActions />
       </div>
@@ -253,7 +260,7 @@ export function Dashboard() {
       </div>
       <Metrics />
       <div className="dashboard-summary grid gap-4">
-        <section className={cn(card, 'flex h-71 flex-col px-4 pt-4 pb-3')}>
+        <Card className="flex h-71 flex-col px-4 pt-4 pb-3">
           <Typography
             component="h2"
             variant="widgetTitle"
@@ -261,13 +268,15 @@ export function Dashboard() {
           >
             Ближайшие сроки
           </Typography>
-          <div className="flex flex-1 flex-col items-start justify-center gap-2 text-[13px]/4.5">
-            <p>На ближайшую неделю сроков нет</p>
+          <div className="flex flex-1 flex-col items-start justify-center gap-2">
+            <Typography variant="bodySmall" className="text-(--text-secondary)">
+              На ближайшую неделю сроков нет
+            </Typography>
             <Button variant="ghost" className={linkStyle}>
               Запланировать дело
             </Button>
           </div>
-        </section>
+        </Card>
         <div className="flex min-w-0 flex-col gap-3">
           <section className="flex h-26 flex-col justify-center gap-2 rounded-2xl bg-(--brand-blue) px-4">
             <Typography
@@ -277,9 +286,12 @@ export function Dashboard() {
             >
               Задачи CRM
             </Typography>
-            <p className="text-[13px]/4.5 text-(--surface-blue-tint)">
+            <Typography
+              variant="bodySmall"
+              className="text-(--surface-blue-tint)"
+            >
               В кабинете пока нет задач
-            </p>
+            </Typography>
           </section>
           <div className="dashboard-summary-details grid gap-3">
             <SummaryCard

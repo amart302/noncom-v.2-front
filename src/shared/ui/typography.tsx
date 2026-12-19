@@ -8,6 +8,7 @@ const variantClasses = {
   widgetTitle: 'text-[19px]/6 font-semibold',
   metric: 'text-[34px]/11 font-semibold',
   body: 'text-sm/5.25 font-normal',
+  bodySmall: 'text-[13px]/4.5 font-normal',
   action: 'text-[13px]/4.5 font-semibold',
   caption: 'text-xs font-normal',
 };
