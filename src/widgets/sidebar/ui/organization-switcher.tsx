@@ -8,7 +8,7 @@ export function OrganizationSwitcher({ collapsed }: { collapsed: boolean }) {
     <div
       className={cn(
         'flex h-12 shrink-0 items-center gap-2 rounded-lg border border-(--border-interface) bg-(--surface) px-2 hover:bg-(--surface-accent)',
-        collapsed && 'justify-center px-0',
+        collapsed && 'pr-1.5',
       )}
       title={collapsed ? 'Фонд «Добро»' : undefined}
     >
