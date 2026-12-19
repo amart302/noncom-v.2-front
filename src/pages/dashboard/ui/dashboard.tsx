@@ -23,7 +23,7 @@ const metrics = [
 
 const card =
   'rounded-2xl bg-(--surface-white) shadow-[inset_0_0_0_1px_var(--border-card)]';
-const linkStyle = 'text-[13px]/4.5 font-semibold text-(--text-link)';
+const linkStyle = 'h-auto p-0 text-[13px]/4.5 font-semibold text-(--text-link)';
 
 function MetricIcon({ src }: { src: string }) {
   return (
@@ -95,9 +95,9 @@ function FirstProject() {
         >
           Создать проект
         </Link>
-        <button type="button" className={linkStyle}>
+        <Button variant="ghost" className={linkStyle}>
           Настроить профиль НКО
-        </button>
+        </Button>
       </div>
     </section>
   );
@@ -111,23 +111,23 @@ function Calendar() {
         <Typography component="h2" variant="widgetTitle" className="text-lg/6">
           Ближайшие мероприятия
         </Typography>
-        <button
-          type="button"
-          className="text-xs font-medium whitespace-nowrap text-(--text-link)"
+        <Button
+          variant="ghost"
+          className="h-auto p-0 text-xs font-medium text-(--text-link)"
         >
           Весь календарь
-        </button>
+        </Button>
       </div>
       <div className="grid h-14 grid-cols-7 items-center rounded-xl bg-(--surface-calendar) px-2">
         {['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map((day, index) => {
           const date = 14 + index;
           return (
-            <button
+            <Button
               key={day}
-              type="button"
+              variant="ghost"
               aria-pressed={selectedDay === date}
               onClick={() => setSelectedDay(date)}
-              className="flex flex-col items-center gap-1 text-xs"
+              className="h-auto w-full flex-col gap-1 p-0 text-xs font-normal text-(--text-secondary)"
             >
               {day}
               <span
@@ -138,7 +138,7 @@ function Calendar() {
               >
                 {date}
               </span>
-            </button>
+            </Button>
           );
         })}
       </div>
@@ -263,9 +263,9 @@ export function Dashboard() {
           </Typography>
           <div className="flex flex-1 flex-col items-start justify-center gap-2 text-[13px]/4.5">
             <p>На ближайшую неделю сроков нет</p>
-            <button type="button" className={linkStyle}>
+            <Button variant="ghost" className={linkStyle}>
               Запланировать дело
-            </button>
+            </Button>
           </div>
         </section>
         <div className="flex min-w-0 flex-col gap-3">
