@@ -3,13 +3,13 @@ import type { ComponentPropsWithoutRef, ElementType } from 'react';
 import { cn } from '@/shared/lib';
 
 const variantClasses = {
-  screenTitle: 'text-[42px]/[49px] font-bold tracking-[-1.55px]',
-  mobileTitle: 'text-[28px]/[35px] font-bold',
-  widgetTitle: 'text-[19px]/[24px] font-semibold',
-  metric: 'text-[34px]/[44px] font-semibold',
-  body: 'text-[14px]/[21px] font-normal',
-  action: 'text-[13px]/[18px] font-semibold',
-  caption: 'text-[12px]/[16px] font-normal',
+  screenTitle: 'text-[42px]/12.25 font-bold tracking-[-1.55px]',
+  mobileTitle: 'text-[28px]/8.75 font-bold',
+  widgetTitle: 'text-[19px]/6 font-semibold',
+  metric: 'text-[34px]/11 font-semibold',
+  body: 'text-sm/5.25 font-normal',
+  action: 'text-[13px]/4.5 font-semibold',
+  caption: 'text-xs font-normal',
 };
 
 type TypographyProps<C extends ElementType> = {

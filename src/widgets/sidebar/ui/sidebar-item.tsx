@@ -15,7 +15,7 @@ export function SidebarItem({
   collapsed,
 }: SidebarItemProps) {
   const classes = cn(
-    'flex h-9 items-center gap-3 rounded-lg px-3 text-[13px]/[18px] text-(--text-primary) whitespace-nowrap',
+    'flex h-9 items-center gap-3 rounded-lg px-3 text-[13px]/4.5 text-(--text-primary) whitespace-nowrap',
     collapsed && 'justify-center px-0',
   );
 

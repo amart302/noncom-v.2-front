@@ -23,7 +23,7 @@ const metrics = [
 
 const card =
   'rounded-2xl bg-(--surface-white) shadow-[inset_0_0_0_1px_var(--border-card)]';
-const linkStyle = 'text-[13px]/[18px] font-semibold text-(--text-link)';
+const linkStyle = 'text-[13px]/4.5 font-semibold text-(--text-link)';
 
 function MetricIcon({ src }: { src: string }) {
   return (
@@ -41,7 +41,7 @@ function DashboardActions() {
       <Button
         variant="outline"
         size="lg"
-        className="w-42 justify-between text-[13px]/[18px]"
+        className="w-42 justify-between text-[13px]/4.5"
         aria-expanded={menuOpen}
         onClick={() => setMenuOpen((open) => !open)}
       >
@@ -62,7 +62,7 @@ function DashboardActions() {
       )}
       <Link
         to="/projects"
-        className="flex h-11 w-28 items-center justify-center gap-2 rounded-lg bg-(--brand-blue) text-[14px]/[19px] font-semibold text-white"
+        className="flex h-11 w-28 items-center justify-center gap-2 rounded-lg bg-(--brand-blue) text-sm/4.75 font-semibold text-white"
       >
         <img src={plus} alt="" /> Создать
       </Link>
@@ -91,7 +91,7 @@ function FirstProject() {
       <div className="flex items-center gap-4">
         <Link
           to="/projects"
-          className="flex h-10 w-35 shrink-0 items-center justify-center rounded-lg bg-(--brand-blue) text-[13px]/[18px] font-semibold text-white"
+          className="flex h-10 w-35 shrink-0 items-center justify-center rounded-lg bg-(--brand-blue) text-[13px]/4.5 font-semibold text-white"
         >
           Создать проект
         </Link>
@@ -108,16 +108,12 @@ function Calendar() {
   return (
     <section className={cn(card, 'flex h-48 flex-col gap-2 px-4 py-3')}>
       <div className="flex h-8 items-center justify-between gap-2">
-        <Typography
-          component="h2"
-          variant="widgetTitle"
-          className="text-[18px]"
-        >
+        <Typography component="h2" variant="widgetTitle" className="text-lg/6">
           Ближайшие мероприятия
         </Typography>
         <button
           type="button"
-          className="text-[12px]/[16px] font-medium whitespace-nowrap text-(--text-link)"
+          className="text-xs font-medium whitespace-nowrap text-(--text-link)"
         >
           Весь календарь
         </button>
@@ -131,12 +127,12 @@ function Calendar() {
               type="button"
               aria-pressed={selectedDay === date}
               onClick={() => setSelectedDay(date)}
-              className="flex flex-col items-center gap-1 text-[12px]/[16px]"
+              className="flex flex-col items-center gap-1 text-xs"
             >
               {day}
               <span
                 className={cn(
-                  'flex size-6 items-center justify-center rounded-full text-[13px]/[17px] font-semibold text-(--text-primary)',
+                  'flex size-6 items-center justify-center rounded-full text-[13px]/4.25 font-semibold text-(--text-primary)',
                   selectedDay === date && 'bg-(--brand-blue) text-white',
                 )}
               >
@@ -146,7 +142,7 @@ function Calendar() {
           );
         })}
       </div>
-      <p className="text-[13px]/[18px]">Ближайших мероприятий пока нет</p>
+      <p className="text-[13px]/4.5">Ближайших мероприятий пока нет</p>
     </section>
   );
 }
@@ -158,7 +154,7 @@ function Metrics() {
         const content = (
           <>
             <MetricIcon src={icon} />
-            <span className="dashboard-metric-label min-w-0 flex-1 text-[14px]/[19px] font-semibold text-(--text-primary)">
+            <span className="dashboard-metric-label min-w-0 flex-1 text-sm/4.75 font-semibold text-(--text-primary)">
               {title}
             </span>
             <Typography
@@ -204,29 +200,26 @@ function SummaryCard({
     <section className={cn(card, 'h-42 min-w-0 px-4 pt-3')}>
       <div className="flex h-14 flex-col gap-1">
         <div className="flex h-7 items-center justify-between gap-2">
-          <Typography
-            component="h2"
-            className="text-[16px]/[23px] font-semibold"
-          >
+          <Typography component="h2" className="text-base/5.75 font-semibold">
             {title}
           </Typography>
           <img src={chevronRight} alt="" />
         </div>
-        {subtitle && <p className="text-[12px]/[16px]">{subtitle}</p>}
+        {subtitle && <p className="text-xs">{subtitle}</p>}
       </div>
       {entries.map(({ label, value, critical }, index) => (
         <div
           key={label}
           className={cn(
-            'flex h-11 items-center justify-between gap-2 text-[12px]/[16px]',
+            'flex h-11 items-center justify-between gap-2 text-xs',
             index > 0 && 'border-t border-(--border-divider)',
           )}
         >
           <span>{label}</span>
           <span
             className={cn(
-              'shrink-0 text-[22px]/[24px] font-semibold text-(--text-link)',
-              subtitle && 'text-[18px]',
+              'shrink-0 text-[22px]/6 font-semibold text-(--text-link)',
+              subtitle && 'text-lg/6',
               critical && 'text-(--status-critical)',
             )}
           >
@@ -246,11 +239,11 @@ export function Dashboard() {
           <Typography
             component="h1"
             variant="screenTitle"
-            className="text-[40px]/[49px] tracking-normal"
+            className="text-[40px]/12.25 tracking-normal"
           >
             Рабочий стол
           </Typography>
-          <p className="text-[14px]/[19px]">Понедельник, 14 декабря</p>
+          <p className="text-sm/4.75">Понедельник, 14 декабря</p>
         </div>
         <DashboardActions />
       </div>
@@ -268,7 +261,7 @@ export function Dashboard() {
           >
             Ближайшие сроки
           </Typography>
-          <div className="flex flex-1 flex-col items-start justify-center gap-2 text-[13px]/[18px]">
+          <div className="flex flex-1 flex-col items-start justify-center gap-2 text-[13px]/4.5">
             <p>На ближайшую неделю сроков нет</p>
             <button type="button" className={linkStyle}>
               Запланировать дело
@@ -280,11 +273,11 @@ export function Dashboard() {
             <Typography
               component="h2"
               variant="widgetTitle"
-              className="text-[18px] text-white"
+              className="text-lg/6 text-white"
             >
               Задачи CRM
             </Typography>
-            <p className="text-[13px]/[18px] text-(--surface-blue-tint)">
+            <p className="text-[13px]/4.5 text-(--surface-blue-tint)">
               В кабинете пока нет задач
             </p>
           </section>
