@@ -16,18 +16,26 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
     <aside
       className={cn(
         'flex w-56 shrink-0 flex-col bg-(--surface-sidebar) font-(family-name:--font-golos) shadow-[inset_-1px_0_0_var(--border-interface)] min-h-[max(864px,calc(100dvh-68px))]',
-        collapsed && 'w-16',
+        collapsed && 'w-18',
       )}
     >
       <nav
         aria-label="Навигация по кабинету"
-        className="-mb-2 flex flex-1 flex-col gap-3 px-3 py-4"
+        className={cn(
+          '-mb-2 flex flex-1 flex-col gap-3 px-3 py-4',
+          collapsed && 'gap-2',
+        )}
       >
-        {navigation.map((group) => (
-          <SidebarGroup key={group.label} {...group} collapsed={collapsed} />
+        {navigation.map((group, index) => (
+          <SidebarGroup
+            key={group.label}
+            {...group}
+            collapsed={collapsed}
+            separator={index > 0}
+          />
         ))}
       </nav>
-      <div className="flex h-31 shrink-0 flex-col gap-2 px-3 pt-2 pb-[15px]">
+      <div className="flex h-31 shrink-0 flex-col gap-2 px-3 pt-2 pb-3.75">
         <Button
           variant="ghost"
           size="md"

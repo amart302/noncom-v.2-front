@@ -8,9 +8,15 @@ type SidebarGroupProps = {
   label: string;
   items: NavigationItem[];
   collapsed: boolean;
+  separator: boolean;
 };
 
-export function SidebarGroup({ label, items, collapsed }: SidebarGroupProps) {
+export function SidebarGroup({
+  label,
+  items,
+  collapsed,
+  separator,
+}: SidebarGroupProps) {
   return (
     <section aria-label={label} className="flex flex-col gap-1">
       <Typography
@@ -23,6 +29,9 @@ export function SidebarGroup({ label, items, collapsed }: SidebarGroupProps) {
       >
         <span className="w-43 shrink-0">{label}</span>
       </Typography>
+      {collapsed && separator && (
+        <div className="h-px bg-(--border-interface)" />
+      )}
       <ul className="flex flex-col gap-1">
         {items.map((item) => (
           <li key={item.label}>

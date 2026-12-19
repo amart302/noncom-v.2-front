@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router';
 
+import { Dashboard } from '@/pages/dashboard';
 import { Typography } from '@/shared/ui';
 
 import { HomeLayout } from './layouts/home-layout';
@@ -20,14 +21,7 @@ export default function App() {
       </Route>
 
       <Route element={<WorkspaceLayout />}>
-        <Route
-          path="dashboard"
-          element={
-            <Typography component="h1" variant="screenTitle">
-              Рабочий стол
-            </Typography>
-          }
-        />
+        <Route path="dashboard" element={<Dashboard />} />
         <Route
           path="projects"
           element={

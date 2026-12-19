@@ -1,0 +1,93 @@
+.dashboard {
+  --intro-offset: -4px;
+  --metric-first-offset: 0px;
+  --metric-row-offset: 4px;
+  --summary-offset: -5.6px;
+  --details-offset: 0px;
+  --details-row-offset: 0px;
+
+  &-intro {
+    grid-template-columns: minmax(0, calc((100% - 16px) / 2 + var(--intro-offset))) minmax(0, 1fr);
+  }
+
+  &-metrics {
+    --metric-width: calc((100% - 36px + var(--metric-row-offset) - var(--metric-first-offset)) / 4);
+    grid-template-columns: calc(var(--metric-width) + var(--metric-first-offset)) repeat(3, var(--metric-width));
+
+    > :first-child .dashboard-metric-row {
+      width: calc(100% - var(--metric-first-offset));
+    }
+  }
+
+  &-metric-row {
+    width: 100%;
+  }
+
+  &-summary {
+    grid-template-columns: minmax(0, calc((100% - 16px) * 0.6 + var(--summary-offset))) minmax(0, 1fr);
+  }
+
+  &-summary-details {
+    --detail-width: calc((100% - 12px + var(--details-row-offset)) / 2);
+    grid-template-columns: minmax(0, calc(var(--detail-width) + var(--details-offset))) minmax(0, calc(var(--detail-width) - var(--details-offset)));
+  }
+}
+
+[data-sidebar-collapsed='true'] .dashboard {
+  --metric-first-offset: -8px;
+  --metric-row-offset: 4px;
+  --summary-offset: -4.8px;
+  --details-offset: -2px;
+}
+
+@media (min-width: 1600px) {
+  .dashboard {
+    --intro-offset: 0px;
+    --metric-first-offset: -4px;
+    --metric-row-offset: 0px;
+    --summary-offset: -6.4px;
+    --details-offset: -2px;
+  }
+
+  [data-sidebar-collapsed='true'] .dashboard {
+    --metric-first-offset: 0px;
+    --metric-row-offset: -4px;
+    --summary-offset: -9.6px;
+    --details-offset: 0px;
+    --details-row-offset: -4px;
+  }
+}
+
+@media (max-width: 1359px) {
+  [data-sidebar-collapsed='false'] .dashboard {
+    --summary-offset: -1.6px;
+    --details-offset: 26px;
+  }
+
+  [data-sidebar-collapsed='false'] .dashboard-first-project {
+    padding-inline: 20px;
+  }
+
+  [data-sidebar-collapsed='true'] .dashboard {
+    --details-offset: 0px;
+    --details-row-offset: -4px;
+  }
+}
+
+@media (min-width: 1600px), (max-width: 1359px) {
+  .dashboard-metrics > :nth-child(2) .dashboard-metric-value {
+    width: 47px;
+  }
+}
+
+@media (max-width: 1359px) {
+  [data-sidebar-collapsed='true'] .dashboard-metrics > :nth-child(3) {
+    .dashboard-metric-row > :first-child {
+      display: none;
+    }
+
+    .dashboard-metric-label {
+      flex: 0 0 calc(100% - 105px);
+    }
+  }
+}

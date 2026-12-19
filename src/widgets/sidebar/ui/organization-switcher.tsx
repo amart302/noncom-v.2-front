@@ -23,7 +23,7 @@ export function OrganizationSwitcher({ collapsed }: { collapsed: boolean }) {
         <Typography
           component="div"
           variant="action"
-          className="truncate leading-[17px]"
+          className="truncate leading-4.25"
         >
           Фонд «Добро»
         </Typography>

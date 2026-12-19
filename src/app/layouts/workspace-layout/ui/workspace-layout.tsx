@@ -10,12 +10,15 @@ export function WorkspaceLayout() {
   return (
     <>
       <Header sidebarCollapsed={sidebarCollapsed} />
-      <div className="flex flex-col gap-4 md:flex-row">
+      <div className="flex flex-col md:flex-row">
         <Sidebar
           collapsed={sidebarCollapsed}
           onToggle={() => setSidebarCollapsed((collapsed) => !collapsed)}
         />
-        <main className="min-w-0 flex-1">
+        <main
+          className="min-w-0 flex-1"
+          data-sidebar-collapsed={sidebarCollapsed}
+        >
           <Outlet />
         </main>
       </div>

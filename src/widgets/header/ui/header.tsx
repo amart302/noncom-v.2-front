@@ -12,11 +12,11 @@ export function Header({
   sidebarCollapsed?: boolean;
 }) {
   return (
-    <header className="flex h-17 items-center border-b border-(--border-interface) bg-(--surface)">
+    <header className="flex h-17 items-center border-b border-(--border-interface) bg-(--surface) font-(family-name:--font-golos)">
       <div
         className={cn(
           'flex w-56 shrink-0 items-center self-stretch border-r border-(--border-interface) bg-(--surface-sidebar) pl-6',
-          sidebarCollapsed && 'w-16 justify-center pl-0',
+          sidebarCollapsed && 'w-18 justify-center pl-0',
         )}
       >
         <Link to="/">
@@ -25,13 +25,13 @@ export function Header({
             alt="Noncom"
             className={
               sidebarCollapsed
-                ? 'h-6 w-auto translate-y-[0.5px]'
-                : 'w-35.5 h-6 translate-y-[0.5px]'
+                ? 'h-6 w-auto translate-y-0.125'
+                : 'w-35.5 h-6 translate-y-0.125'
             }
           />
         </Link>
       </div>
-      <div className="flex flex-1 items-center justify-between gap-6 px-12">
+      <div className="flex flex-1 items-center justify-between gap-6 px-8 min-[1600px]:px-12">
         <Input
           aria-label="Поиск по кабинету"
           placeholder="Поиск по кабинету"
