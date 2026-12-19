@@ -28,6 +28,14 @@ export default function App() {
             </Typography>
           }
         />
+        <Route
+          path="projects"
+          element={
+            <Typography component="h1" variant="screenTitle">
+              Проекты
+            </Typography>
+          }
+        />
       </Route>
 
       <Route

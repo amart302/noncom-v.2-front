@@ -1,16 +1,34 @@
 import { Link } from 'react-router';
 
-import { logoFull } from '@/shared/assets';
+import { logoFull, logoIcon } from '@/shared/assets';
+import { cn } from '@/shared/lib';
 import { Button, Input, Typography } from '@/shared/ui';
 
 import { notificationIcon, searchIcon, userIcon } from '../assets';
 
-export function Header() {
+export function Header({
+  sidebarCollapsed = false,
+}: {
+  sidebarCollapsed?: boolean;
+}) {
   return (
     <header className="flex h-17 items-center border-b border-(--border-interface) bg-(--surface)">
-      <div className="flex w-56 shrink-0 items-center self-stretch border-r border-(--border-interface) bg-(--surface-sidebar) pl-6">
+      <div
+        className={cn(
+          'flex w-56 shrink-0 items-center self-stretch border-r border-(--border-interface) bg-(--surface-sidebar) pl-6',
+          sidebarCollapsed && 'w-16 justify-center pl-0',
+        )}
+      >
         <Link to="/">
-          <img src={logoFull} alt="Noncom" className="w-35.5 h-6" />
+          <img
+            src={sidebarCollapsed ? logoIcon : logoFull}
+            alt="Noncom"
+            className={
+              sidebarCollapsed
+                ? 'h-6 w-auto translate-y-[0.5px]'
+                : 'w-35.5 h-6 translate-y-[0.5px]'
+            }
+          />
         </Link>
       </div>
       <div className="flex flex-1 items-center justify-between gap-6 px-12">

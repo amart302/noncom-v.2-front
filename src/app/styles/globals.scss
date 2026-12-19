@@ -1,5 +1,14 @@
+@font-face {
+  font-family: 'Golos Text';
+  src: url('../../shared/assets/fonts/golos-text.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
+  --font-golos: 'Golos Text', sans-serif;
 
   /* Бренд */
   --brand-blue: #1955bf;
