@@ -12,10 +12,10 @@ export function Header({
   sidebarCollapsed?: boolean;
 }) {
   return (
-    <header className="flex h-17 items-center border-b border-(--border-interface) bg-(--surface) font-(family-name:--font-golos)">
+    <header className="relative flex h-17 items-center bg-(--surface) font-(family-name:--font-golos)">
       <div
         className={cn(
-          'flex w-56 shrink-0 items-center self-stretch border-r border-(--border-interface) bg-(--surface-sidebar) pl-6',
+          'flex h-17 w-56 shrink-0 items-center border-r border-(--border-interface) bg-(--surface-sidebar) pl-6',
           sidebarCollapsed && 'w-18 justify-center pl-0',
         )}
       >
@@ -23,11 +23,7 @@ export function Header({
           <img
             src={sidebarCollapsed ? logoIcon : logoFull}
             alt="Noncom"
-            className={
-              sidebarCollapsed
-                ? 'h-6 w-auto translate-y-0.125'
-                : 'w-35.5 h-6 translate-y-0.125'
-            }
+            className={sidebarCollapsed ? 'w-8.25 h-6' : 'w-35.5 h-6'}
           />
         </Link>
       </div>
@@ -74,6 +70,10 @@ export function Header({
           </Button>
         </div>
       </div>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-(--border-interface)"
+      />
     </header>
   );
 }
