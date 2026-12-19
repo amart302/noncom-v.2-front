@@ -51,11 +51,11 @@ export function Header({
             <span className="absolute top-1.75 right-1.25 size-2 rounded-full border border-(--surface-white) bg-(--brand-blue)" />
           </Button>
           <div className="h-7 w-px bg-(--border-interface)" />
-          <div className="flex items-center gap-2">
-            <div className="flex size-9 items-center justify-center rounded-full border border-(--border-interface) bg-(--surface-profile)">
+          <Button variant="ghost" className="h-auto p-0 text-left">
+            <span className="flex size-9 items-center justify-center rounded-full border border-(--border-interface) bg-(--surface-profile)">
               <img src={userIcon} alt="" className="size-4.75" />
-            </div>
-            <div className="flex flex-col gap-1 whitespace-nowrap">
+            </span>
+            <span className="flex flex-col gap-1 whitespace-nowrap">
               <Typography
                 component="span"
                 variant="body"
@@ -70,8 +70,8 @@ export function Header({
               >
                 Координатор
               </Typography>
-            </div>
-          </div>
+            </span>
+          </Button>
         </div>
       </div>
     </header>
