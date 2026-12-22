@@ -12,11 +12,11 @@ export function Header({
   sidebarCollapsed?: boolean;
 }) {
   return (
-    <header className="relative flex h-17 items-center bg-(--surface) font-(family-name:--font-golos)">
+    <header className="relative flex h-17 items-center bg-(--surface) font-(family-name:--font-golos) antialiased">
       <div
         className={cn(
-          'flex h-17 w-56 shrink-0 items-center border-r border-(--border-interface) bg-(--surface-sidebar) pl-6',
-          sidebarCollapsed && 'w-18 justify-center pl-0',
+          'relative flex h-17 w-56 shrink-0 items-center bg-(--surface-sidebar)',
+          sidebarCollapsed ? 'w-18 justify-center' : 'pl-6',
         )}
       >
         <Link to="/">
@@ -26,8 +26,12 @@ export function Header({
             className={sidebarCollapsed ? 'w-8.25 h-6' : 'w-35.5 h-6'}
           />
         </Link>
+        <div
+          aria-hidden="true"
+          className="absolute inset-y-0 right-0 w-px bg-(--border-interface)"
+        />
       </div>
-      <div className="flex flex-1 items-center justify-between gap-6 px-8 min-[1600px]:px-12">
+      <div className="flex flex-1 items-center justify-between gap-6 px-12">
         <Input
           aria-label="Поиск по кабинету"
           placeholder="Поиск по кабинету"
@@ -55,7 +59,7 @@ export function Header({
               <Typography
                 component="span"
                 variant="body"
-                className="font-semibold"
+                className="leading-4.75 font-semibold"
               >
                 Дмитрий Волков
               </Typography>

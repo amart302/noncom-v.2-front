@@ -43,10 +43,10 @@ export function Input({
     .join(' ');
 
   const classes = [
-    'flex items-center justify-between gap-2 rounded-lg border px-4 focus-within:border-(--focus-ring)',
+    'flex items-center justify-between gap-2 rounded-lg px-4 inset-ring focus-within:inset-ring-(--focus-ring)',
     inputVariants.variant[variant],
     inputVariants.size[inputSize],
-    error ? 'border-(--field-error-color)' : 'border-(--input-border)',
+    error ? 'inset-ring-(--field-error-color)' : 'inset-ring-(--input-border)',
   ].join(' ');
 
   return (
