@@ -31,7 +31,7 @@ export function SidebarItem({
   return (
     <NavLink
       to={path}
-      end
+      end={!path}
       title={collapsed ? label : undefined}
       className={({ isActive }) =>
         cn(

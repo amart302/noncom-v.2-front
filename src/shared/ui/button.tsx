@@ -10,6 +10,7 @@ const buttonVariants = {
       'border border-(--border-interface) bg-(--surface-white) text-(--text-primary)',
     soft: 'border border-(--button-soft-border) bg-(--surface-blue-tint) text-(--text-link)',
     ghost: 'bg-transparent text-(--text-primary)',
+    panelAction: 'h-9 w-35 justify-end bg-transparent p-0 text-(--text-link)',
     link: 'h-auto bg-transparent p-0 text-(--text-link)',
   },
   size: {
@@ -38,7 +39,7 @@ export function Button({
 }: ButtonProps) {
   const classes = cn(
     'flex w-fit items-center justify-center gap-2 whitespace-nowrap rounded-lg cursor-pointer',
-    'disabled:opacity-50',
+    'disabled:cursor-default disabled:opacity-50',
     buttonVariants.size[size],
     buttonVariants.variant[variant],
     className,

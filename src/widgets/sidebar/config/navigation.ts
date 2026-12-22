@@ -35,7 +35,11 @@ export const navigation = [
     items: [
       { label: 'CRM для НКО', path: '', icon: crmIcon },
       { label: 'Конференции', path: '', icon: conferencesIcon },
-      { label: 'База подопечных', path: '', icon: beneficiariesIcon },
+      {
+        label: 'База подопечных',
+        path: '/beneficiaries',
+        icon: beneficiariesIcon,
+      },
       { label: 'Грантовые заявки', path: '', icon: grantApplicationsIcon },
       { label: 'Noncom GPT', path: '', icon: noncomGptIcon },
       { label: 'Сайт и соцсети', path: '', icon: websiteSocialIcon },
