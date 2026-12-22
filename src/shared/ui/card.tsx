@@ -14,7 +14,7 @@ export function Card<C extends ElementType = 'section'>({
 }: CardProps<C>) {
   const Tag: ElementType = component ?? 'section';
   const classes = cn(
-    'rounded-2xl bg-(--surface-white) shadow-[inset_0_0_0_1px_var(--border-card)]',
+    'rounded-2xl border border-(--border-card) bg-(--surface-white)',
     className,
   );
 
