@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 
 import { Button, Typography } from '@/shared/ui';
 
@@ -15,6 +16,7 @@ type Entry = {
   description: string;
   date?: string;
   urgent?: boolean;
+  to?: string;
 };
 const requests: Entry[] = [
   {
@@ -22,6 +24,7 @@ const requests: Entry[] = [
     description: '№ 4582 · Адресная помощь',
     date: '18 декабря',
     urgent: true,
+    to: 'requests/4582',
   },
   {
     title: 'Консультация по документам',
@@ -49,14 +52,25 @@ const history: Entry[] = [
 function Entries({ entries }: { entries: Entry[] }) {
   return (
     <ul className="divide-y divide-(--border-divider)">
-      {entries.map(({ title, description, date, urgent }) => (
+      {entries.map(({ title, description, date, urgent, to }) => (
         <li
           key={title}
-          className="flex items-center justify-between gap-4 py-3 pl-1"
+          className="relative flex items-center justify-between gap-4 py-3 pl-1"
         >
           <div className="grid gap-1">
             <Typography component="h3" className="text-base/5.5 font-semibold">
-              {title}
+              {to ? (
+                <Button
+                  component={Link}
+                  to={to}
+                  variant="link"
+                  className="text-base/5.5 text-(--text-primary) after:absolute after:inset-0"
+                >
+                  {title}
+                </Button>
+              ) : (
+                title
+              )}
             </Typography>
             <Typography variant="bodySmall" className="text-(--text-secondary)">
               {description}

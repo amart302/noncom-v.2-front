@@ -1,6 +1,10 @@
 import { Route, Routes } from 'react-router';
 
-import { Beneficiaries, BeneficiaryProfile } from '@/pages/beneficiaries';
+import {
+  Beneficiaries,
+  BeneficiaryProfile,
+  BeneficiaryRequest,
+} from '@/pages/beneficiaries';
 import { Dashboard } from '@/pages/dashboard';
 import { Typography } from '@/shared/ui';
 
@@ -24,6 +28,7 @@ export default function App() {
       <Route element={<WorkspaceLayout />}>
         <Route path="beneficiaries">
           <Route index element={<Beneficiaries />} />
+          <Route path="102/requests/4582" element={<BeneficiaryRequest />} />
           <Route path=":id" element={<BeneficiaryProfile />} />
         </Route>
         <Route path="dashboard" element={<Dashboard />} />
