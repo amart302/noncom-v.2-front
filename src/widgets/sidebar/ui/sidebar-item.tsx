@@ -36,6 +36,7 @@ export function SidebarItem({
       className={({ isActive }) =>
         cn(
           classes,
+          collapsed && 'justify-center',
           'group hover:bg-(--surface-accent)',
           isActive &&
             'bg-(--surface-blue-tint) font-semibold text-(--text-accent)',

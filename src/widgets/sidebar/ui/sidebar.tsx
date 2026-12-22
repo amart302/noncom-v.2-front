@@ -1,7 +1,7 @@
 import { cn } from '@/shared/lib';
 import { Button } from '@/shared/ui';
 
-import { sidebarCollapseIcon } from '../assets';
+import { sidebarCollapseIcon, sidebarExpandIcon } from '../assets';
 import { navigation } from '../config/navigation';
 import { OrganizationSwitcher } from './organization-switcher';
 import { SidebarGroup } from './sidebar-group';
@@ -15,14 +15,18 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
   return (
     <aside
       className={cn(
-        'flex w-56 shrink-0 flex-col bg-(--surface-sidebar) font-(family-name:--font-golos) border-r border-(--border-interface) min-h-[max(864px,calc(100dvh-68px))]',
+        'relative flex w-56 shrink-0 flex-col bg-(--surface-sidebar) font-(family-name:--font-golos) antialiased min-h-[max(864px,calc(100dvh-68px))]',
         collapsed && 'w-18',
       )}
     >
+      <div
+        aria-hidden="true"
+        className="absolute inset-y-0 right-0 w-px bg-(--border-interface)"
+      />
       <nav
         aria-label="Навигация по кабинету"
         className={cn(
-          '-mb-2 flex flex-1 flex-col gap-3 py-4 pr-2.75 pl-3',
+          'flex flex-1 flex-col gap-3 px-3 pt-4 pb-2',
           collapsed && 'gap-2',
         )}
       >
@@ -35,19 +39,22 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
           />
         ))}
       </nav>
-      <div className="flex h-31 shrink-0 flex-col gap-2 pt-2 pr-2.75 pb-3.75 pl-3">
+      <div className="flex shrink-0 flex-col gap-2 px-3 pb-3.75">
         <Button
           variant="ghost"
           size="md"
-          className="h-9 shrink-0 w-full justify-start gap-2 px-3 font-medium text-(--text-secondary) hover:bg-(--surface-accent)"
+          className={cn(
+            'h-9 w-full font-medium text-(--text-secondary) hover:bg-(--surface-accent)',
+            !collapsed && 'justify-start',
+          )}
           aria-expanded={!collapsed}
           aria-label={collapsed ? 'Развернуть меню' : 'Свернуть меню'}
           onClick={onToggle}
         >
           <img
-            src={sidebarCollapseIcon}
+            src={collapsed ? sidebarExpandIcon : sidebarCollapseIcon}
             alt=""
-            className={cn('size-4.25', collapsed && 'rotate-180')}
+            className={collapsed ? 'size-4.5' : 'size-4.25'}
           />
           {!collapsed && 'Свернуть меню'}
         </Button>

@@ -9,16 +9,12 @@ export function OrganizationSwitcher({ collapsed }: { collapsed: boolean }) {
       variant="outline"
       className={cn(
         'h-12 w-full shrink-0 justify-start gap-2 bg-(--surface) px-2 text-left hover:bg-(--surface-accent)',
-        collapsed && 'pr-1.5',
+        collapsed && 'justify-center px-0',
       )}
       title={collapsed ? 'Фонд «Добро»' : undefined}
     >
-      <span className="relative size-8 shrink-0 rounded-full bg-(--surface-blue-tint)">
-        <img
-          src={organizationIcon}
-          alt=""
-          className="absolute top-1.75 left-1.75 size-4.25"
-        />
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-(--surface-blue-tint)">
+        <img src={organizationIcon} alt="" className="size-4.25" />
       </span>
       <span
         className={cn('flex w-28 shrink-0 flex-col', collapsed && 'sr-only')}

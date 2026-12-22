@@ -15,4 +15,5 @@ export { default as reportsIcon } from './icons/reports-icon.svg';
 export { default as servicesTariffsIcon } from './icons/services-tariffs-icon.svg';
 export { default as settingsIcon } from './icons/settings-icon.svg';
 export { default as sidebarCollapseIcon } from './icons/sidebar-collapse-icon.svg';
+export { default as sidebarExpandIcon } from './icons/sidebar-expand-icon.svg';
 export { default as websiteSocialIcon } from './icons/website-social-icon.svg';
