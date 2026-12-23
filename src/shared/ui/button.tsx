@@ -16,6 +16,7 @@ const buttonVariants = {
   size: {
     md: 'h-10 px-3 text-[13px]/4.5 font-semibold',
     lg: 'h-11 px-3 text-sm/4.75 font-semibold',
+    xl: 'h-12 px-3 text-sm/5 font-semibold',
     icon: 'size-10 p-0',
   },
 };

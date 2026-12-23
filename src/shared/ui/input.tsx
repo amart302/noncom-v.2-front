@@ -10,8 +10,9 @@ const inputVariants = {
     filled: 'bg-(--input-background)',
   },
   size: {
-    default: 'h-9',
-    lg: 'h-10',
+    default: 'h-9 px-4',
+    lg: 'h-10 px-4',
+    xl: 'h-12 px-3.25',
   },
 };
 
@@ -42,21 +43,28 @@ export function Input({
     .filter(Boolean)
     .join(' ');
 
+  const large = inputSize === 'xl';
   const classes = [
-    'flex items-center justify-between gap-2 rounded-lg px-4 inset-ring focus-within:inset-ring-(--focus-ring)',
+    'flex items-center justify-between gap-2 rounded-lg inset-ring focus-within:inset-ring-(--focus-ring)',
     inputVariants.variant[variant],
     inputVariants.size[inputSize],
     error ? 'inset-ring-(--field-error-color)' : 'inset-ring-(--input-border)',
   ].join(' ');
 
   return (
-    <div className={cn('flex w-full flex-col gap-1', className)}>
+    <div
+      className={cn(
+        'flex w-full flex-col',
+        large ? 'gap-2' : 'gap-1',
+        className,
+      )}
+    >
       {label && (
         <Typography
           component="label"
           htmlFor={inputId}
           variant="caption"
-          className="font-medium"
+          className={cn('font-medium', large && 'text-sm/5')}
         >
           {label}
         </Typography>
@@ -68,7 +76,10 @@ export function Input({
           id={inputId}
           aria-describedby={descriptionIds || undefined}
           aria-invalid={error ? true : invalid}
-          className="flex-1 text-[13px] text-(--text-primary) placeholder:text-(--text-secondary) focus:outline-none disabled:opacity-50"
+          className={cn(
+            'min-w-0 flex-1 text-(--text-primary) placeholder:text-(--text-secondary) focus:outline-none disabled:opacity-50',
+            large ? 'text-sm/5' : 'text-[13px]',
+          )}
         />
 
         {endIcon ? endIcon : null}
@@ -78,7 +89,7 @@ export function Input({
         <Typography
           id={errorId}
           component="span"
-          variant="body"
+          variant="caption"
           className="text-(--field-error-color)"
         >
           {error}
