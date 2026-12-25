@@ -1,8 +1,8 @@
-import type { ComponentPropsWithoutRef } from 'react';
+import type { ComponentPropsWithoutRef, ElementType } from 'react';
 
-type TypographyVariant = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'p';
+import { cn } from '@/shared/lib';
 
-const variantClasses: Record<TypographyVariant, string> = {
+const variantClasses = {
   h1: 'text-4xl font-bold',
   h2: 'text-3xl font-bold',
   h3: 'text-2xl font-semibold',
@@ -11,20 +11,20 @@ const variantClasses: Record<TypographyVariant, string> = {
   p: 'text-base font-normal',
 };
 
-type TypographyProps = ComponentPropsWithoutRef<'p'> & {
-  variant?: TypographyVariant;
-  component?: TypographyVariant;
-};
+type TypographyProps<C extends ElementType> = {
+  component?: C;
+  variant?: keyof typeof variantClasses;
+  className?: string;
+} & Omit<ComponentPropsWithoutRef<C>, 'component' | 'variant' | 'className'>;
 
-export function Typography({
-  component: Tag = 'p',
+export function Typography<C extends ElementType = 'p'>({
+  component,
   variant = 'p',
   className,
   ...props
-}: TypographyProps) {
-  const classes = [variantClasses[variant], className]
-    .filter(Boolean)
-    .join(' ');
+}: TypographyProps<C>) {
+  const Tag: ElementType = component ?? 'p';
+  const classes = cn(variantClasses[variant], className);
 
   return <Tag {...props} className={classes} />;
 }
