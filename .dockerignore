@@ -3,16 +3,41 @@ node_modules
 
 # Build output
 dist
-
-# Tests
+dist-ssr
 coverage
+.nyc_output
 
-# Git metadata
+# Git
 .git
+.github
+.gitignore
+
+# Development tools
+.husky
+.prettierrc
+eslint.config.js
 
 # Environment files
 .env
 .env.*
 
 # Logs
+logs
 *.log
+
+# Cache
+*.tsbuildinfo
+.cache
+.eslintcache
+
+# IDEs and OS
+.vscode
+.idea
+.DS_Store
+
+# Documentation
+README.md
+AGENTS.md
+
+# Docker
+docker-compose.yaml
